@@ -1,0 +1,6 @@
+{
+  "name": "wedding-render",
+  "private": true,
+  "description": "Renders the Three.js wedding films to 4K MP4 on GitHub Actions",
+  "dependencies": { "playwright": "1.49.1" }
+}

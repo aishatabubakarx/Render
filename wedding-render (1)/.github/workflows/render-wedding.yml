@@ -1,0 +1,201 @@
+name: Render wedding film (4K MP4)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Which film (all = the four films)"
+        type: choice
+        default: all
+        options: [all, garden, city3d, invitation, animation]
+      res:
+        description: "Width in pixels (2160 = 4K portrait 2160x3840, 9:16)"
+        type: choice
+        default: "2160"
+        options: ["2160", "1080"]
+      fps:
+        description: "Frames per second"
+        type: choice
+        default: "30"
+        options: ["30", "24", "60"]
+      shards:
+        description: "How many parallel jobs to split the film into"
+        default: "24"
+      test_frames:
+        description: "TEST: frame numbers for still images only, e.g. 0,600,1500,2500 (leave empty for the full film)"
+        default: ""
+      release:
+        description: "Also attach the finished MP4 to a GitHub Release (for big files)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      videos: ${{ steps.p.outputs.videos }}
+      w: ${{ steps.p.outputs.w }}
+      h: ${{ steps.p.outputs.h }}
+      test: ${{ steps.p.outputs.test }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate the wedding-render project
+        run: |
+          P=""
+          R=$(find . -name render.mjs -not -path '*/node_modules/*' -not -path './.git/*' | head -n1)
+          if [ -n "$R" ]; then P=$(dirname "$R"); fi
+          if [ -z "$P" ]; then
+            Z=$(find . -iname '*wedding*render*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then
+              echo "Project folder not found, unpacking $Z"
+              mkdir -p _wr && unzip -oq "$Z" -d _wr && R=$(find _wr -name render.mjs | head -n1) && P=$(dirname "$R")
+            fi
+          fi
+          if [ -z "$P" ] || [ ! -f "$P/videos/garden/index.html" ]; then
+            echo "::error::The wedding-render folder is not in this repository (checked out commit has no render.mjs). Upload the zip again and make sure wedding-render/ is committed, or keep wedding-render-payload.zip in the repo root."
+            ls -la; git log -3 --stat --oneline | head -40; exit 1
+          fi
+          echo "PROJECT_DIR=$(cd "$P" && pwd)" >> "$GITHUB_ENV"
+          echo "Using project at $P"
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - id: p
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          VIDEO: ${{ inputs.video }}
+          RES: ${{ inputs.res }}
+          FPS: ${{ inputs.fps }}
+          SHARDS: ${{ inputs.shards }}
+          TEST_FRAMES: ${{ inputs.test_frames }}
+          DUR: "94"
+        run: node plan.mjs
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate the wedding-render project
+        run: |
+          P=""
+          R=$(find . -name render.mjs -not -path '*/node_modules/*' -not -path './.git/*' | head -n1)
+          if [ -n "$R" ]; then P=$(dirname "$R"); fi
+          if [ -z "$P" ]; then
+            Z=$(find . -iname '*wedding*render*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then
+              echo "Project folder not found, unpacking $Z"
+              mkdir -p _wr && unzip -oq "$Z" -d _wr && R=$(find _wr -name render.mjs | head -n1) && P=$(dirname "$R")
+            fi
+          fi
+          if [ -z "$P" ] || [ ! -f "$P/videos/garden/index.html" ]; then
+            echo "::error::The wedding-render folder is not in this repository (checked out commit has no render.mjs). Upload the zip again and make sure wedding-render/ is committed, or keep wedding-render-payload.zip in the repo root."
+            ls -la; git log -3 --stat --oneline | head -40; exit 1
+          fi
+          echo "PROJECT_DIR=$(cd "$P" && pwd)" >> "$GITHUB_ENV"
+          echo "Using project at $P"
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/setup-python@v5
+        if: matrix.engine == 'py'
+        with: { python-version: "3.12" }
+      - name: Install Python packages
+        if: matrix.engine == 'py'
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          sudo apt-get install -y libfribidi0 libraqm0 || true
+          pip install -r requirements.txt
+      - name: Install Playwright + Chromium
+        if: matrix.engine == 'three'
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Render (Three.js films)
+        if: matrix.engine == 'three'
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -n "${{ matrix.frames }}" ]; then
+            node render.mjs --video=${{ matrix.video }} --w=${{ needs.plan.outputs.w }} --h=${{ needs.plan.outputs.h }} --fps=${{ inputs.fps }} --frames=${{ matrix.frames }} --out=out
+          else
+            node render.mjs --video=${{ matrix.video }} --w=${{ needs.plan.outputs.w }} --h=${{ needs.plan.outputs.h }} --fps=${{ inputs.fps }} --start=${{ matrix.start }} --end=${{ matrix.end }} --out=out/part_$(printf %03d ${{ matrix.shard }}).mp4
+          fi
+      - name: Render (Python films)
+        if: matrix.engine == 'py'
+        working-directory: ${{ env.PROJECT_DIR }}/py
+        env:
+          SCALE: ${{ needs.plan.outputs.w == '2160' && '2' || '1' }}
+          FPS: ${{ inputs.fps }}
+        run: |
+          if [ -n "${{ matrix.frames }}" ]; then
+            python3 ${{ matrix.video }}.py stills ../out ${{ matrix.frames }}
+          else
+            python3 ${{ matrix.video }}.py range ../out/part_$(printf %03d ${{ matrix.shard }}).mp4 ${{ matrix.start }} ${{ matrix.end }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.frames != '' && format('stills-{0}', matrix.video) || format('seg-{0}-{1}', matrix.video, matrix.shard) }}
+          path: ${{ env.PROJECT_DIR }}/out
+          retention-days: 7
+
+  join:
+    needs: [plan, render]
+    if: needs.plan.outputs.test == 'no'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        v: ${{ fromJSON(needs.plan.outputs.videos) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate the wedding-render project
+        run: |
+          P=""
+          R=$(find . -name render.mjs -not -path '*/node_modules/*' -not -path './.git/*' | head -n1)
+          if [ -n "$R" ]; then P=$(dirname "$R"); fi
+          if [ -z "$P" ]; then
+            Z=$(find . -iname '*wedding*render*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then
+              echo "Project folder not found, unpacking $Z"
+              mkdir -p _wr && unzip -oq "$Z" -d _wr && R=$(find _wr -name render.mjs | head -n1) && P=$(dirname "$R")
+            fi
+          fi
+          if [ -z "$P" ] || [ ! -f "$P/videos/garden/index.html" ]; then
+            echo "::error::The wedding-render folder is not in this repository (checked out commit has no render.mjs). Upload the zip again and make sure wedding-render/ is committed, or keep wedding-render-payload.zip in the repo root."
+            ls -la; git log -3 --stat --oneline | head -40; exit 1
+          fi
+          echo "PROJECT_DIR=$(cd "$P" && pwd)" >> "$GITHUB_ENV"
+          echo "Using project at $P"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seg-${{ matrix.v.name }}-*
+          merge-multiple: true
+          path: parts
+      - name: Join parts and add the nasheed
+        run: |
+          for f in $(ls parts/*.mp4 | sort); do echo "file '$PWD/$f'"; done > list.txt
+          OUT="Wedding_${{ matrix.v.name }}_${{ needs.plan.outputs.w }}x${{ needs.plan.outputs.h }}.mp4"
+          DUR=${{ matrix.v.dur }}; ST=$((DUR-7))
+          ffmpeg -y -f concat -safe 0 -i list.txt -i "$PROJECT_DIR/music/nasheed.mp3" -map 0:v -map 1:a \
+            -c:v copy -c:a aac -b:a 256k -af "afade=t=in:st=0:d=1.5,afade=t=out:st=${ST}:d=7" -t ${DUR} -movflags +faststart "$OUT"
+          ls -lh "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.v.name }}
+          path: Wedding_*.mp4
+          retention-days: 14
+      - name: Attach to a GitHub Release
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "wedding-${{ matrix.v.name }}-${{ github.run_number }}" Wedding_*.mp4 --title "Wedding film (${{ matrix.v.name }}) #${{ github.run_number }}" --notes "Rendered on GitHub Actions"
