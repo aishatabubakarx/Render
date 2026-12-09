@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Particle Infinity Loop</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas><input id="sc" type="range" min="0" max="15" step="any" value="0" style="display:none">
+<script>(()=>{const P=CanvasRenderingContext2D.prototype;
+const d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{get(){return d.get.call(this)/(window.__K||1)},set(v){d.set.call(this,v*(window.__K||1))}});
+const f=Object.getOwnPropertyDescriptor(P,'filter');if(f)Object.defineProperty(P,'filter',{get(){return f.get.call(this)},set(v){f.set.call(this,typeof v==='string'?v.replace(/([\d.]+)px/g,(m,a)=>(a*(window.__K||1))+'px'):v)}});
+let q=1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};window.__seed=n=>{q=((n+1)*2654435761)>>>0||1};})();</script><script>
+
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1280,H=720,D=15,N=3000,PI=Math.PI,T2=PI*2;
+let s=3;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ez=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+const PT=[];for(let i=0;i<N;i++){const th=R()*T2,ph=Math.acos(2*R()-1),d=2.5+R()*3;PT.push({a:R(),b:R(),c:R(),dl:R(),sx:Math.sin(ph)*Math.cos(th)*d,sy:Math.cos(ph)*d,sz:Math.sin(ph)*Math.sin(th)*d,sz0:.6+R()*.8})}
+const DUST=[];for(let i=0;i<120;i++)DUST.push([R()*W,R()*H,R(),R()]);
+function sprite(col){const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d'),g=k.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.25,`rgba(${col},.6)`);g.addColorStop(1,`rgba(${col},0)`);k.fillStyle=g;k.fillRect(0,0,64,64);return o}
+const SC=[
+['Particle sphere','235,240,255',(p,i,t)=>{const th=p.a*T2,ph=Math.acos(2*p.b-1),r=1+(p.c-.5)*.05;return[Math.sin(ph)*Math.cos(th)*r,Math.cos(ph)*r,Math.sin(ph)*Math.sin(th)*r]}],
+['Torus ring','190,220,255',(p,i,t)=>{const u=p.a*T2,v=p.b*T2,r=.38+(p.c-.5)*.04;return[(1+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(1+r*Math.cos(v))*Math.sin(u)]}],
+['Spiral galaxy','255,235,210',(p,i,t)=>{const r=Math.pow(p.b,.6)*1.5,an=(i%3)*T2/3+r*3.2+(p.c-.5)*.6-t*.25/(r+.3),y=(p.a-.5)*.15*(1.6-r);return[Math.cos(an)*r,y+.0,Math.sin(an)*r]}],
+['DNA helix','180,255,230',(p,i,t)=>{const y=(p.a-.5)*2.8,an=y*2.6+t*.8;if(i%5==0){const yq=Math.round(y*6)/6,a2=yq*2.6+t*.8,m=p.b*2-1;return[Math.cos(a2)*.5*m,yq,Math.sin(a2)*.5*m]}
+ const k=i%2*PI,j=(p.c-.5)*.06;return[Math.cos(an+k)*.5+j,y,Math.sin(an+k)*.5+j]}],
+['Particle cube','235,240,255',(p,i,t)=>{const f=p.c*6|0,u=p.a*2-1,v=p.b*2-1,s=.85,q=[[s,u*s,v*s],[-s,u*s,v*s],[u*s,s,v*s],[u*s,-s,v*s],[u*s,v*s,s],[u*s,v*s,-s]];return q[f]}],
+['Beating heart','255,170,190',(p,i,t)=>{const u=p.a*T2,m=Math.sqrt(p.b),bt=1+.07*Math.pow(Math.max(0,Math.sin(t*5)),8),hx=16*Math.pow(Math.sin(u),3),hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
+ return[hx/16*m*bt,-hy/16*m*bt+.1,(p.c-.5)*.6*Math.sqrt(1-p.b+.05)*bt]}],
+['Wave grid','200,230,255',(p,i,t)=>{const gx=(i%60)/29.5-1,gz=(i/60|0)/24.5-1;return[gx*1.7,Math.sin(gx*4+t*1.8)*Math.cos(gz*3-t)*.28,gz*1.4]}],
+['Tornado vortex','220,225,235',(p,i,t)=>{const h=p.a,r=.08+h*h*1.0+(p.c-.5)*.06,an=p.b*T2+t*(4-h*2.5);return[Math.cos(an)*r+Math.sin(h*5+t)*.12,h*2.4-1.2,Math.sin(an)*r]}],
+['Exploding sphere','255,215,150',(p,i,t)=>{const th=p.a*T2,ph=Math.acos(2*p.b-1),bu=ez(cl((t-6)/1.6))*(1-ez(cl((t-9.5)/2.5))),r=.9+bu*(.5+p.c*2.5);return[Math.sin(ph)*Math.cos(th)*r,Math.cos(ph)*r,Math.sin(ph)*Math.sin(th)*r]}],
+['Infinity loop','200,190,255',(p,i,t)=>{const u=p.a*T2+t*.5,d=1+Math.sin(u)**2,v=p.b*T2,r=.13*Math.sqrt(p.c);return[Math.cos(u)/d*1.6+Math.cos(v)*r,Math.sin(u)*Math.cos(u)/d*1.6+Math.sin(v)*r,Math.sin(v+u)*r]}]];
+SC.forEach(q=>q.push(sprite(q[1])));
+let cur=9,t=0;
+function render(){const[,,F,sp]=SC[cur];x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+ const ry=t*.28,cy=Math.cos(ry),sy=Math.sin(ry),tx=.32+Math.sin(t*.2)*.08,cx=Math.cos(tx),sx=Math.sin(tx),out=cl((t-13)/2),fin=cl(t/.6);
+ for(let i=0;i<N;i++){const p=PT[i],e=ez(cl((t-.3-p.dl*1.8)/3.2)),q=F(p,i,t);
+  let X=p.sx+(q[0]-p.sx)*e+p.sx*out*.6,Y=p.sy+(q[1]-p.sy)*e+p.sy*out*.6,Z=p.sz+(q[2]-p.sz)*e+p.sz*out*.6;
+  const X2=X*cy-Z*sy,Z2=X*sy+Z*cy,Y2=Y*cx-Z2*sx,Z3=Y*sx+Z2*cx,dz=4.2-Z3;if(dz<.3)continue;
+  const k=1100/dz,blur=Math.abs(Z3)*4.5,sz=(2.2+blur*blur*1.8)*p.sz0*k/260,al=Math.min(1,1.4/(1+blur*blur*1.4))*fin*(1-out*.9)*(.55+.45*Math.sin(t*3+i));
+  x.globalAlpha=al;x.drawImage(sp,W/2+X2*k-sz,H/2+Y2*k-sz,sz*2,sz*2)}
+ for(const d of DUST){const sz=6+d[2]*22;x.globalAlpha=.06*fin;x.drawImage(sp,(d[0]+t*8*(d[3]-.5)+W)%W,(d[1]-t*6*d[2]+H)%H,sz,sz)}
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ for(let i=0;i<150;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.03})`;x.fillRect(Math.random()*W,Math.random()*H,1,1)}}
+function frame(){
+ render();}
+
+
+const sc=document.getElementById('sc');
+function fit(){c.width=innerWidth;c.height=innerHeight;window.__K=c.width/1280}
+function at(tt){t=tt;const fr=Math.round(tt*30);__seed(fr);if(typeof s!=='undefined')s=((fr+17)*48271)%2147483646+1;x.setTransform(window.__K,0,0,window.__K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';frame()}
+sc.addEventListener('input',()=>at(parseFloat(sc.value)));
+addEventListener('resize',()=>{fit();at(t)});
+fit();at(0);
+</script></body></html>

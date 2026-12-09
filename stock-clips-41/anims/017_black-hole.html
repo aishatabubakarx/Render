@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Black Hole</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas><input id="sc" type="range" min="0" max="15" step="any" value="0" style="display:none">
+<script>(()=>{const P=CanvasRenderingContext2D.prototype;
+const d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{get(){return d.get.call(this)/(window.__K||1)},set(v){d.set.call(this,v*(window.__K||1))}});
+const f=Object.getOwnPropertyDescriptor(P,'filter');if(f)Object.defineProperty(P,'filter',{get(){return f.get.call(this)},set(v){f.set.call(this,typeof v==='string'?v.replace(/([\d.]+)px/g,(m,a)=>(a*(window.__K||1))+'px'):v)}});
+let q=1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};window.__seed=n=>{q=((n+1)*2654435761)>>>0||1};})();</script><script>
+
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1280,H=720,D=15,w=320,h=180;
+const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d'),img=ox.createImageData(w,h),px=img.data;
+// value noise
+const P=new Uint8Array(512);for(let i=0;i<256;i++)P[i]=i;for(let i=255;i>0;i--){const j=(Math.sin(i*91.7)*43758.5453%1+1)%1*(i+1)|0;[P[i],P[j]]=[P[j],P[i]]}for(let i=0;i<256;i++)P[i+256]=P[i];
+function n2(X,Y){const xi=Math.floor(X),yi=Math.floor(Y),xf=X-xi,yf=Y-yi,a=xi&255,b=yi&255,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ const h00=P[P[a]+b],h10=P[P[a+1]+b],h01=P[P[a]+b+1],h11=P[P[a+1]+b+1];return((h00+(h10-h00)*u)*(1-v)+(h01+(h11-h01)*u)*v)/255}
+function fb(X,Y){return n2(X,Y)*.5+n2(X*2.03+5,Y*2.03)*.25+n2(X*4.1+9,Y*4.1)*.15+n2(X*8.3,Y*8.3+3)*.1}
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+// palettes
+function lut(st){const L=new Uint8Array(768);for(let i=0;i<256;i++){const f=i/255*(st.length-1),k=Math.min(st.length-2,f|0),m=f-k;for(let j=0;j<3;j++)L[i*3+j]=st[k][j]+(st[k+1][j]-st[k][j])*m}return L}
+const FIRE=lut([[0,0,0],[80,4,0],[190,35,0],[255,120,15],[255,215,120],[255,250,230]]),
+BLUE=lut([[0,0,0],[0,8,50],[15,55,190],[70,150,255],[190,230,255],[255,255,255]]),
+GREEN=lut([[0,0,0],[0,40,15],[10,150,60],[80,255,140],[210,255,220],[255,255,255]]),
+GOLD=lut([[0,0,0],[50,25,5],[170,110,40],[255,210,140],[255,248,225],[255,255,255]]),
+VIOLET=lut([[0,0,0],[40,0,60],[150,20,180],[255,90,200],[255,200,240],[255,255,255]]);
+// generic burning star intensity
+function star(r,ca,sa,u,v,t,R,surf,fl,sp){
+ if(r<R){const s=fb(u*5+t*.15*sp,v*5-t*.1*sp);return surf*(.25+.75*s*s)+Math.pow(r/R,10)*.9}
+ const f=fb(ca*3+r*3-t*.6*sp,sa*3-r*3+t*.4*sp),hh=.02+fl*f*f*f,q=cl(1-(r-R)/hh);return q*q*.95+Math.exp(-(r-R)*14)*.25}
+const SC=[
+['Burning sun',FIRE,(u,v,r,ca,sa,t)=>star(r,ca,sa,u,v,t,.55,.85,.45,1)],
+['Blue star',BLUE,(u,v,r,ca,sa,t)=>star(r,ca,sa,u,v,t,.5+Math.sin(t*1.5)*.015,.9,.35,1.4)],
+['Solar flare',FIRE,(u,v,r,ca,sa,t)=>{const s=star(r,ca,sa,u,v,t,.55,.8,.25,1),gr=cl(t/6),d=Math.hypot(u-.15,v+.55),f=fb(u*6-t*.8,v*6+t),
+ arc=(r>.55&&v<-.3)?cl(1-Math.abs(d-.32*gr-.05)/(.02+.06*f))*gr*(.6+.5*f):0;return Math.max(s,arc*1.1)}],
+['Ring of fire',FIRE,(u,v,r,ca,sa,t)=>{const a=Math.atan2(sa,ca)+t*.4,c2=Math.cos(a),s2=Math.sin(a),f=fb(c2*3+r*4-t*.8,s2*3+r*2+t*.3),
+ q=cl(1-Math.abs(r-.6)/(.03+.2*f*f));return q*q+Math.exp(-Math.abs(r-.6)*18)*.2}],
+['Rising fireball',FIRE,(u,v,r,ca,sa,t)=>{const f=fb(u*3.5,v*3.5+t*1.8),dy=v-.25,d=Math.hypot(u*(1+f*.4),dy*(dy<0?.42:1.6)),q=cl((.5+.28*f-d)*2.6);return q*q*(.7+.5*f)}],
+['Black hole',VIOLET,(u,v,r,ca,sa,t)=>{const e=Math.hypot(u,v*3.4),a=Math.atan2(v*3.4,u)+t*.7+1.6/(e+.2),f=fb(Math.cos(a)*3+e*2,Math.sin(a)*3+e*4),
+ disc=cl(1-Math.abs(e-.8)/.45)*(.3+.9*f);const behind=v<0&&r<.32,ring=cl(1-Math.abs(r-.32)/.025)*.9;return r<.3?(v>0?disc*(r>.3?1:0):0):Math.max(behind?0:disc,ring)+Math.exp(-(r-.32)*9)*.12}],
+['Supernova',FIRE,(u,v,r,ca,sa,t)=>{const Rs=.08+Math.pow(t/D,.7)*1.25,f=fb(ca*4+r*3,sa*4-r*3+t*.2),q=cl(1-Math.abs(r-Rs)/(.04+.3*f*f))*(1-t/D*.6),core=cl(1-r/(.12*(1-t/D)+.02));return Math.max(q*q,core)+Math.exp(-r*6)*.25*(1-t/D)}],
+['Lava planet',FIRE,(u,v,r,ca,sa,t)=>{const R=.62;if(r>R)return Math.exp(-(r-R)*22)*.45;const z=Math.sqrt(R*R-r*r),sx=u/(z+.25)*2+t*.12,sy=v/(z+.25)*2,
+ rd=1-Math.abs(fb(sx*1.5,sy*1.5)*2-1),cr=Math.pow(rd,9),sh=.35+.65*z/R;return(cr*.85+.08*fb(sx*3,sy*3))*sh+Math.pow(r/R,12)*.35}],
+['Plasma orb',GREEN,(u,v,r,ca,sa,t)=>{const R=.55;if(r>R)return Math.exp(-(r-R)*16)*.3;const f=fb(ca*2+r*2.5-t*.7,sa*2-r*2+t*.5),tl=Math.pow(cl(1-Math.abs(f-.5)*16),2),
+ g=fb(ca*2.4-r*3+t*.4+7,sa*2.4+t*.6),t2=Math.pow(cl(1-Math.abs(g-.5)*18),2);return Math.max(tl,t2*.8)*cl(r/R*1.6)+cl(1-r/.1)+Math.pow(r/R,14)*.6+.04}],
+['Solar eclipse',GOLD,(u,v,r,ca,sa,t)=>{if(r<.45)return 0;const s=star(r,ca,sa,u,v,t,.45,0,.7,.6),dm=t>9&&t<12?Math.pow(cl(1-Math.hypot(u-.3,v+.34)/(.05+.12*Math.sin((t-9)/3*Math.PI))),2):0;return Math.max(s*.9,dm)}]];
+let cur=5,t=0;
+function render(){const[,L,F]=SC[cur],fade=cl(Math.min(t/1,(D-t)/.8));let k=0;
+ for(let j=0;j<h;j++){const v=(j-h/2)/(h/2);for(let i=0;i<w;i++,k+=4){const u=(i-w/2)/(h/2),r=Math.hypot(u,v)+1e-6;
+  let I=F(u,v,r,u/r,v/r,t)*fade;const n=cl(I*255,0,255)|0;px[k]=L[n*3];px[k+1]=L[n*3+1];px[k+2]=L[n*3+2];px[k+3]=255}}
+ ox.putImageData(img,0,0);x.globalCompositeOperation='source-over';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(o,0,0,W,H);
+ x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.filter='blur(24px)';x.drawImage(o,0,0,W,H);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ for(let i=0;i<200;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.035})`;x.fillRect(Math.random()*W,Math.random()*H,1,1)}}
+function frame(){
+ render();}
+
+
+const sc=document.getElementById('sc');
+function fit(){c.width=innerWidth;c.height=innerHeight;window.__K=c.width/1280}
+function at(tt){t=tt;const fr=Math.round(tt*30);__seed(fr);if(typeof s!=='undefined')s=((fr+17)*48271)%2147483646+1;x.setTransform(window.__K,0,0,window.__K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';frame()}
+sc.addEventListener('input',()=>at(parseFloat(sc.value)));
+addEventListener('resize',()=>{fit();at(t)});
+fit();at(0);
+</script></body></html>

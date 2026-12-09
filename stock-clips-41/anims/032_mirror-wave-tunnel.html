@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mirrored Wave Tunnel</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas><input id="sc" type="range" min="0" max="15" step="any" value="0" style="display:none">
+<script>(()=>{const P=CanvasRenderingContext2D.prototype;
+const d=Object.getOwnPropertyDescriptor(P,'shadowBlur');Object.defineProperty(P,'shadowBlur',{get(){return d.get.call(this)/(window.__K||1)},set(v){d.set.call(this,v*(window.__K||1))}});
+const f=Object.getOwnPropertyDescriptor(P,'filter');if(f)Object.defineProperty(P,'filter',{get(){return f.get.call(this)},set(v){f.set.call(this,typeof v==='string'?v.replace(/([\d.]+)px/g,(m,a)=>(a*(window.__K||1))+'px'):v)}});
+let q=1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};window.__seed=n=>{q=((n+1)*2654435761)>>>0||1};})();</script><script>
+
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1280,H=720,D=15,GX=96,GZ=42,RG=13,PI=Math.PI,S=Math.sin,Cs=Math.cos,A=Math.abs;
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+function sprite(col){const o=document.createElement('canvas');o.width=o.height=64;const k=o.getContext('2d'),g=k.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.25,`rgba(${col},.55)`);g.addColorStop(1,`rgba(${col},0)`);k.fillStyle=g;k.fillRect(0,0,64,64);return o}
+const J=[];for(let i=0;i<GX*GZ;i++)J.push(Math.random());
+// scene: [name, near color, far color, speed, layers, f(X,d,zw,t,layer,i,j)->[X,Y,Z]]
+const SC=[
+['Mirrored wave tunnel','90,180,255','40,110,255',1.2,2,(X,d,z,t,L)=>{const h=S(X*.6+z*.5+t)*.35+S(X*1.3-z*.8)*.18+S(z*.25-t*.5)*.2;return[X,(L?-1:1)*(1.05+h),d]}],
+['Particle ocean','90,230,255','30,120,200',1,1,(X,d,z,t)=>[X,1.4+S(z*.7-t*1.5)*.35+S(X*.5+z*.3+t)*.28+S(X*1.7-z)*.08,d]],
+['Mountain flyover','190,140,255','90,60,220',1.6,1,(X,d,z,t)=>{const m=(A(S(X*.35+z*.21))+A(S(X*.8-z*.5))*.5+A(S(X*1.9+z*1.1))*.2)*cl(A(X)/2.5)*1.3;return[X,1.5-m,d]}],
+['Ripple pond','80,255,220','20,150,170',0,1,(X,d,z,t)=>{const r=Math.hypot(X,d-6.5);return[X,1.5+S(r*2.2-t*3)*.4*Math.exp(-r*.18),d]}],
+['Equalizer terrain','255,90,220','150,40,255',1.4,1,(X,d,z,t)=>{const q=Math.round(X*2)/2;return[X,1.6-A(S(q*.9+t*3)*S(z*.45+t*1.3))*1.6*(1-A(X)/9),d]}],
+['Particle tunnel','120,150,255','70,60,230',2,1,(X,d,z,t)=>{const a=X/8*PI+t*.25,r=2+S(z*.6+a*3)*.22;return[Cs(a)*r,S(a)*r,d]}],
+['Light ribbons','255,210,120','255,140,40',0,1,(X,d,z,t,L,i,j)=>{const k=j%14;return[X,S(X*.4+t*1.2+k*.35)*1.1+(k-7)*.05+S(X*1.1-t+j*.5)*.08,5.5+S(X*.3+k*.2+t*.3)*1.5+(j/14|0)*.25]}],
+['Particle vortex','110,255,150','30,170,90',0,1,(X,d,z,t)=>{const dz=d-6.5,r=Math.hypot(X,dz),a=t*.9/(r*.4+.4),ca=Cs(a),sa=S(a);return[X*ca-dz*sa,1.5+S(r*1.6-t*2)*.25-1.2*Math.exp(-r*.6),6.5+X*sa+dz*ca]}],
+['Interference waves','80,230,255','200,90,255',.6,1,(X,d,z,t)=>[X,1.5+(S(Math.hypot(X+3,d-7)*2-t*2.2)+S(Math.hypot(X-3,d-7)*2-t*2.2))*.17,d]],
+['Neon grid','255,80,170','255,150,60',2.2,1,(X,d,z,t)=>[X,1.4-(A(X)>3.5?(A(X)-3.5)*.45*(.6+.4*S(z*.7)):0),d]]];
+SC.forEach(q=>{q.push(sprite(q[1]),sprite(q[2]))});
+let cur=0,t=0;
+function render(){const[, , ,spd,layers,F,sa,sb]=SC[cur];x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='lighter';const s=t*spd,fin=cl(Math.min(t/1.2,(D-t)/.8)),dz=RG/GZ,sway=S(t*.3)*.25;
+ for(let L=0;L<layers;L++)for(let j=0;j<GZ;j++){const d=((j*dz-s)%RG+RG)%RG+.4,zw=d+s;
+  for(let i=0;i<GX;i++){const X0=(i/(GX-1)*2-1)*8,p=F(X0,d,zw,t,L,i,j),Z=p[2];if(Z<.3)continue;
+   const k=620/Z,sx=W/2+(p[0]+sway)*k,sy=H/2+p[1]*k;if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
+   const bl=A(Z-4.5)*.42,sz=(1.6+bl*bl*3.2)*Math.min(2.2,k/150),al=fin*cl(Z/1.5)*cl((RG+.4-Z)/4)*Math.min(1,1.3/(1+bl*bl*1.2))*(.6+.4*S(t*2+i*1.7+j*2.3));
+   if(al<.02)continue;x.globalAlpha=al;x.drawImage(Z>RG*.45?sb:sa,sx-sz*2,sy-sz*2,sz*4,sz*4)}}
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';const v=x.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.72);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=v;x.fillRect(0,0,W,H)}
+function frame(){
+ render();}
+
+
+const sc=document.getElementById('sc');
+function fit(){c.width=innerWidth;c.height=innerHeight;window.__K=c.width/1280}
+function at(tt){t=tt;const fr=Math.round(tt*30);__seed(fr);if(typeof s!=='undefined')s=((fr+17)*48271)%2147483646+1;x.setTransform(window.__K,0,0,window.__K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';frame()}
+sc.addEventListener('input',()=>at(parseFloat(sc.value)));
+addEventListener('resize',()=>{fit();at(t)});
+fit();at(0);
+</script></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Market Crash Globe</title>
+<meta name="claude:search" content="A 25-second looping motion-graphic video of a glowing red holographic globe with a dotted dollar sign, falling arrow and candlestick chart. Viewers play, pause, scrub and go fullscreen. Dark cinematic stock-footage style about recession, inflation or a financial crash.">
+<style>
+:root{--bg:#000;--fg:#f3d6d6;--ui:rgba(30,0,0,.7);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center}
+.player{position:relative;width:100%;max-width:1280px;aspect-ratio:16/9;max-height:100%;background:#000}
+canvas{width:100%;height:100%;display:block}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(transparent,var(--ui));opacity:0;transition:opacity .3s}
+.player:hover .bar,.player:focus-within .bar,.paused .bar{opacity:1}
+button{background:none;border:0;color:var(--fg);font-size:18px;cursor:pointer;width:32px;height:32px;border-radius:6px}
+button:focus-visible{outline:2px solid #ff5050}
+input[type=range]{flex:1;accent-color:#e01818}
+.t{font-variant-numeric:tabular-nums;font-size:13px;min-width:80px;text-align:right}
+</style></head><body>
+<div class="wrap"><div class="player" id="pl">
+<canvas id="c" width="1280" height="720"></canvas>
+<div class="bar">
+<button id="pp" aria-label="Pause">❚❚</button>
+<input id="sk" type="range" min="0" max="25" step="0.01" value="0" aria-label="Seek">
+<span class="t" id="tm">0:00 / 0:25</span>
+<button id="fs" aria-label="Fullscreen">⛶</button>
+</div></div></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1280,H=720,D=25;
+let t=0,last=performance.now(),playing=true;
+// seeded random
+let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+// globe points: fibonacci sphere, brightness from pseudo-continent field
+const G=[];const N=4200;
+const land=(la,lo)=>Math.sin(lo*2+1)*Math.cos(la*3)+Math.sin(lo*3.7-la*2.1)*.6+Math.cos(lo*1.3+la*5)*.4;
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;
+ const la=Math.asin(y),lo=a%(Math.PI*2);G.push([Math.cos(a)*r,y,Math.sin(a)*r,land(la,lo)>.55])}
+// dollar sign dots
+const o=document.createElement('canvas');o.width=200;o.height=300;const ox=o.getContext('2d');
+ox.fillStyle='#fff';ox.font='bold 280px Arial,Helvetica,sans-serif';ox.textAlign='center';ox.textBaseline='middle';ox.fillText('$',100,160);
+const dd=ox.getImageData(0,0,200,300).data,S=[];
+for(let yy=0;yy<300;yy+=6)for(let xx=0;xx<200;xx+=6)if(dd[(yy*200+xx)*4+3]>128)S.push([xx-100,yy-160,R()]);
+// candles
+const C=[];let v=520;for(let i=0;i<70;i++){const o2=v;v+= (R()-.6)*40;C.push([o2,v,Math.min(o2,v)-R()*30,Math.max(o2,v)+R()*30])}
+// plexus particles
+const P=[];for(let i=0;i<140;i++)P.push([R()*W*1.4-W*.2,R(),R()*6.28,R()]);
+// floating numbers
+const L=[];for(let i=0;i<26;i++)L.push([R()*W,R()*H,(R()*900+100).toFixed(2),R()]);
+// arrow path (zigzag down to right)
+const A=[[-40,330],[150,250],[260,300],[360,260],[560,330],[760,400],[1000,470],[1150,510]];
+function arrowPt(p){const n=A.length-1,f=p*n,i=Math.min(n-1,Math.floor(f)),k=f-i;
+ return[A[i][0]+(A[i+1][0]-A[i][0])*k,A[i][1]+(A[i+1][1]-A[i][1])*k]}
+
+function frame(now){
+ const dt=(now-last)/1000;last=now;if(playing){t=(t+dt)%D}
+ draw(t);sk.value=t;tm.textContent=fmt(t)+' / 0:25';requestAnimationFrame(frame)}
+const fmt=v=>'0:'+String(Math.floor(v)).padStart(2,'0');
+
+function draw(t){
+ x.globalCompositeOperation='source-over';
+ const bg=x.createRadialGradient(W/2,H*.45,50,W/2,H/2,W*.75);
+ bg.addColorStop(0,'#3a0303');bg.addColorStop(.5,'#140000');bg.addColorStop(1,'#000');
+ x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const fade=Math.min(1,t/1.5,(D-t)/1);
+ // candlesticks, slow pan
+ x.save();x.globalAlpha=.55*fade;const cw=26,pan=(t*14)%cw;
+ for(let i=0;i<C.length;i++){const[a,b,lo,hi]=C[i],px=i*cw-pan-200;if(px<-30||px>W+30)continue;
+  const fl=Math.min(1,Math.max(0,(t-i*.06)*2));const up=b<a;
+  x.fillStyle=x.strokeStyle=up?'#ff3b3b':'#8a0d0d';x.lineWidth=1.5;
+  x.beginPath();x.moveTo(px+cw/2,lo-80);x.lineTo(px+cw/2,lo-80+(hi-lo)*fl);x.stroke();
+  x.fillRect(px+4,Math.min(a,b)-80,cw-8,Math.max(3,Math.abs(b-a))*fl)}
+ x.restore();
+ // floating numbers
+ x.font='12px Arial,sans-serif';
+ for(const n of L){const yy=(n[1]-t*6*(n[3]+.3)+H)%H;x.fillStyle=`rgba(255,150,150,${(.25+.35*Math.sin(t*2+n[3]*9))*fade})`;x.fillText(n[2],n[0],yy)}
+ x.globalCompositeOperation='lighter';
+ // plexus waves at bottom
+ const pts=P.map(p=>{const px=(p[0]+t*12)%(W*1.4)-W*.2;const py=H*.78+Math.sin(px*.006+t*.8+p[2])*45+p[1]*90;return[px,py,p[3]]});
+ x.lineWidth=.6;
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],d=dx*dx+dy*dy;
+  if(d<5500){x.strokeStyle=`rgba(255,60,60,${(1-d/5500)*.35*fade})`;x.beginPath();x.moveTo(pts[i][0],pts[i][1]);x.lineTo(pts[j][0],pts[j][1]);x.stroke()}}
+ for(const p of pts){x.fillStyle=`rgba(255,120,120,${(.4+p[2]*.6)*fade})`;x.fillRect(p[0]-1,p[1]-1,2,2)}
+ // globe
+ const cx=W/2,cy=H*.46,gr=250*(0.92+.08*Math.min(1,t/3)),rot=t*.35,ct=Math.cos(rot),st=Math.sin(rot),tl=.35,cl=Math.cos(tl),sl=Math.sin(tl);
+ const halo=x.createRadialGradient(cx,cy,gr*.7,cx,cy,gr*1.25);halo.addColorStop(0,'rgba(255,30,30,0)');halo.addColorStop(.75,`rgba(255,40,40,${.22*fade})`);halo.addColorStop(1,'rgba(255,0,0,0)');
+ x.fillStyle=halo;x.beginPath();x.arc(cx,cy,gr*1.25,0,7);x.fill();
+ for(const g of G){let X=g[0]*ct-g[2]*st,Z=g[0]*st+g[2]*ct,Y=g[1]*cl-Z*sl;Z=g[1]*sl+Z*cl;
+  const depth=(Z+1)/2,a=(g[3]?.25+.75*depth:.05+.12*depth)*fade;
+  x.fillStyle=g[3]?`rgba(255,${120+depth*110|0},${120+depth*100|0},${a})`:`rgba(255,40,40,${a})`;
+  const sz=g[3]?1.2+depth*1.3:1;x.fillRect(cx+X*gr-sz/2,cy-Y*gr-sz/2,sz,sz)}
+ // rim
+ x.strokeStyle=`rgba(255,90,90,${.5*fade})`;x.lineWidth=2;x.shadowColor='#ff2020';x.shadowBlur=20;x.beginPath();x.arc(cx,cy,gr,0,7);x.stroke();
+ // meridian lines
+ x.lineWidth=.7;for(let k=0;k<6;k++){const ang=rot+k*Math.PI/6;x.strokeStyle=`rgba(255,70,70,${.18*fade})`;x.beginPath();x.ellipse(cx,cy,Math.abs(Math.cos(ang))*gr,gr,0,0,7);x.stroke()}
+ x.shadowBlur=0;
+ // dollar sign
+ const sc=1.35,bob=Math.sin(t*1.2)*6,ap=Math.min(1,Math.max(0,(t-.8)/1.5));
+ x.shadowColor='#ff3030';x.shadowBlur=14;
+ for(const d of S){const tw=.6+.4*Math.sin(t*4+d[2]*30);x.fillStyle=`rgba(255,${200+d[2]*55|0},${200+d[2]*55|0},${tw*ap*fade})`;
+  x.fillRect(cx+d[0]*sc-2,cy+d[1]*sc+bob-2,4,4)}
+ x.shadowBlur=0;
+ // falling arrow
+ const ap2=Math.min(1,Math.max(0,(t-2)/4)),pulse=.75+.25*Math.sin(t*3);
+ if(ap2>0){x.lineCap='round';x.lineJoin='round';
+  for(const[w,al]of[[26,.12],[12,.35],[5,.9]]){x.strokeStyle=`rgba(255,${w<6?150:40},${w<6?150:40},${al*pulse*fade})`;x.lineWidth=w;
+   x.beginPath();x.moveTo(A[0][0],A[0][1]);const steps=60;for(let i=1;i<=steps;i++){const q=arrowPt(i/steps*ap2);x.lineTo(q[0],q[1])}x.stroke()}
+  const tip=arrowPt(ap2),pv=arrowPt(Math.max(0,ap2-.02)),an=Math.atan2(tip[1]-pv[1],tip[0]-pv[0]);
+  x.save();x.translate(tip[0],tip[1]);x.rotate(an);x.fillStyle=`rgba(255,70,70,${pulse*fade})`;x.shadowColor='#ff0000';x.shadowBlur=25;
+  x.beginPath();x.moveTo(30,0);x.lineTo(-18,-22);x.lineTo(-18,22);x.closePath();x.fill();x.restore()}
+ // lens flare under globe
+ const fl=x.createRadialGradient(cx,cy+gr*.95,0,cx,cy+gr*.95,160);fl.addColorStop(0,`rgba(255,220,200,${.55*fade*pulse})`);fl.addColorStop(.2,`rgba(255,60,40,${.3*fade})`);fl.addColorStop(1,'rgba(255,0,0,0)');
+ x.fillStyle=fl;x.fillRect(cx-400,cy+gr*.95-160,800,320);
+ x.fillStyle=`rgba(255,200,190,${.4*fade})`;x.fillRect(cx-420,cy+gr*.95-1,840,2);
+ // vignette + grain
+ x.globalCompositeOperation='source-over';
+ const vg=x.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.85)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+ for(let i=0;i<300;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.04})`;x.fillRect(Math.random()*W,Math.random()*H,1,1)}
+}
+const pl=document.getElementById('pl'),pp=document.getElementById('pp'),sk=document.getElementById('sk'),tm=document.getElementById('tm');
+function toggle(){playing=!playing;pp.textContent=playing?'❚❚':'▶';pp.setAttribute('aria-label',playing?'Pause':'Play');pl.classList.toggle('paused',!playing)}
+pp.onclick=toggle;c.onclick=toggle;
+sk.oninput=()=>{t=+sk.value};
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():pl.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=12;toggle()}
+requestAnimationFrame(frame);
+</script></body></html>
