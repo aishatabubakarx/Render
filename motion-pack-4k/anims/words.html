@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten Keyword Title Loops</title>
+<meta name="claude:search" content="Ten looping business and everyday topic title animations with related words, each with its own layout and motion. Pick a number and tap for full screen.">
+<style>:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font:14px system-ui}body{margin:0;background:#101014;color:#eee}canvas{width:100%;max-height:75vh;object-fit:contain;display:block}nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;justify-content:center}button{background:#1d1d27;color:#eee;border:1px solid #444;border-radius:99px;padding:8px 13px;font:inherit}button[aria-pressed=true]{background:#eee;color:#111}p{text-align:center;margin:4px}</style>
+<canvas id="c" width="1920" height="1080"></canvas><p id="name"></p><nav id="nums"></nav>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),TAU=Math.PI*2,{sin,cos,abs,min,max,floor,hypot}=Math;
+const mod=(a,m=1)=>(a%m+m)%m;
+let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;
+const P=Array.from({length:300},()=>({a:R(),b:R(),q:R()}));
+const L=k=>SETS[v].split(' '),w=i=>{const a=L();return a[mod(i,a.length)]};
+const T=(t,X,Y,sz,col,wt=900,al='center')=>{x.fillStyle=col;x.font=`${wt} ${sz}px system-ui,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillText(t,X,Y)};
+const bg=(a,b)=>{const g=x.createRadialGradient(960,540,0,960,540,1150);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1920,1080)};
+const circ=(X,Y,r,f,st,lw=3)=>{x.beginPath();x.arc(X,Y,max(r,0),0,TAU);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=lw;x.stroke()}};
+const line=(a,b,d,e,col,lw=3)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()};
+const box=(X,Y,wd,h,f,r=0)=>{x.fillStyle=f;x.beginPath();x.roundRect(X,Y,wd,h,r);x.fill()};
+const title=(Y,sz,col,glow,t=TITLES[v],X=960,max_=1500)=>{x.font=`900 ${sz}px system-ui,sans-serif`;const k=min(1,max_/(x.measureText(t).width||1));x.shadowColor=glow;x.shadowBlur=30;T(t,X,Y,sz*k,col);x.shadowBlur=0};
+const TITLES='MARKETING INSURANCE STARTUP SECURITY HEALTHCARE EDUCATION LOGISTICS PROPERTY STRATEGY GROWTH'.split(' ');
+const SETS=['BRAND SOCIAL AUDIENCE CONTENT CAMPAIGN SALES REACH MEDIA','CLAIM POLICY PREMIUM COVER RISK LIFE HEALTH SAFETY','IDEA LAUNCH FUNDING TEAM PRODUCT PITCH SCALE VISION','PASSWORD FIREWALL PRIVACY ENCRYPT ACCESS DATA ALERT NETWORK','DOCTOR PATIENT CLINIC MEDICINE WELLNESS NURSE CARE DIAGNOSIS','SCHOOL STUDY LEARN TEACHER EXAM BOOKS SKILLS DEGREE','CARGO DELIVERY FREIGHT WAREHOUSE SUPPLY ROUTE EXPORT TRACKING','HOME RENT MORTGAGE AGENT INVEST SALE LEASE KEYS','GOAL PLAN ACTION VISION MARKET TEAM TARGET SUCCESS','REVENUE PROFIT SCALE INVEST VALUE TREND REACH SUCCESS'];
+const poly=(pts,f)=>{x.fillStyle=f;x.beginPath();pts.forEach(p=>x.lineTo(...p));x.closePath();x.fill()};
+const C=['#ff5a5f','#ffb400','#00a699','#3d5afe'];
+const draws=[
+// megaphone: words burst out in a cone
+u=>{bg('#ffd23f','#f29f05');poly([[120,640],[420,520],[420,800],[120,690]],'#1d1d35');poly([[420,520],[560,450],[560,870],[420,800]],'#e63946');box(200,670,70,190,'#1d1d35',30);
+ for(let i=0;i<22;i++){const d=mod(i/22+u*2),a=-.55+(i*7%11)/11*.95,X=580+cos(a)*d*1450,Y=660+sin(a)*d*800;x.globalAlpha=min(1,d*5,(1-d)*4);T(w(i),X,Y,22+d*52,'#1d1d35',800)}x.globalAlpha=1;title(210,250,'#1d1d35','#fff')},
+// umbrella: words rain and slide off
+u=>{bg('#3a5a78','#0d1b2a');for(let i=0;i<24;i++){const X=80+(i*397)%1760,q=mod(i*.137+u*2),over=abs(X-960)<520,end=over?520:1150;const Y=-60+q*(end+60);x.globalAlpha=over?min(1,(1-q)*6):1;T(w(i),X,Y,30,'#bfe3ff',700)}x.globalAlpha=1;
+ x.fillStyle='#e63946';x.beginPath();x.arc(960,740,520,Math.PI,0);for(let i=5;i>=0;i--)x.arc(440+i*208-104+104,740,104,0,Math.PI,true);x.fill();box(950,740,20,230,'#eee',8);title(530,200,'#fff','#0006',undefined,960,850)},
+// rocket launch with word exhaust
+u=>{bg('#27145c','#05021a');for(let i=0;i<90;i++)circ(P[i].a*1920,mod(P[i].b+u*(1+i%3))*1080,2+P[i].q*2,'#fff8');const X=420+sin(u*TAU*8)*5,Y=380+sin(u*TAU)*30;
+ for(let i=0;i<14;i++){const d=mod(i/14+u*3);x.globalAlpha=1-d;circ(X+sin(i*5)*d*200,Y+230+d*600,40+d*90,['#ffb400','#ff5a1f','#cfd3ff'][i%3]);T(w(i),X+sin(i*5)*d*330,Y+250+d*560,24+d*28,'#fff',800)}x.globalAlpha=1;
+ poly([[X-90,Y+90],[X-180,Y+230],[X-70,Y+190]],'#e63946');poly([[X+90,Y+90],[X+180,Y+230],[X+70,Y+190]],'#e63946');x.fillStyle='#f4f4f8';x.beginPath();x.moveTo(X,Y-260);x.bezierCurveTo(X+150,Y-110,X+110,Y+140,X+70,Y+200);x.lineTo(X-70,Y+200);x.bezierCurveTo(X-110,Y+140,X-150,Y-110,X,Y-260);x.fill();circ(X,Y-30,52,'#4cc9f0','#27145c',14);title(540,200,'#fff','#8f7bff',undefined,1250,1150)},
+// security dial and padlock
+u=>{bg('#06251f','#010807');[[470,1,18],[380,-1,12],[300,2,8]].forEach(([r,k,n],j)=>{x.save();x.translate(960,540);x.rotate(u*TAU*k/n);x.setLineDash([40-j*10,18]);circ(0,0,r,0,'#27f5a455',6+j*3);x.setLineDash([]);for(let i=0;j<2&&i<8;i++){x.rotate(TAU/8);T(w(i+j*3),0,-r-(j?-34:34),30,'#9dffd5',700)}x.restore()});
+ const open=u<.35||u>.9?1:max(0,1-(u-.35)*12);x.strokeStyle='#d8fff0';x.lineWidth=34;x.beginPath();x.arc(960,390-open*55,80,Math.PI,0);x.lineTo(1040,450-open*55);x.moveTo(880,390-open*55);x.lineTo(880,450);x.stroke();box(835,430,250,180,open?'#ffb400':'#27f5a4',28);circ(960,505,28,'#06251f');box(949,505,22,62,'#06251f',8);box(430,670,1060,190,'#010807ee',95);title(768,160,'#fff','#27f5a4',undefined,960,940)},
+// heartbeat monitor
+u=>{bg('#ffffff','#d5eef2');x.strokeStyle='#0a9bb022';x.lineWidth=2;for(let i=0;i<=1920;i+=60){line(i,0,i,1080,'#0a9bb022',2);line(0,i,1920,i,'#0a9bb022',2)}
+ const ecg=X=>{const q=mod(X,480);return 650-(q>200&&q<230?(q-200)*6:q>=230&&q<270?180-(q-230)*8:q>=270&&q<300?-140+(q-270)*4.7:0)};const head=mod(u*2)*2200-100;x.strokeStyle='#e63946';x.lineWidth=12;x.lineJoin='round';x.beginPath();for(let X=0;X<=min(head,1920);X+=6)x.lineTo(X,ecg(X));x.stroke();circ(head,ecg(head),18,'#e63946');
+ for(let i=0;i<8;i++){const X=240+i%4*480,Y=i<4?150:900,b=1+max(0,sin(u*TAU*4-i*.8))*.12;box(X-165*b,Y-48*b,330*b,96*b,i%2?'#0a9bb0':'#12495c',48);T(w(i),X,Y,34*b,'#fff',800)}title(390,230,'#12495c','#0000')},
+// open book with words flying out
+u=>{bg('#7a4a2b','#2b160b');for(let i=0;i<20;i++){const d=mod(i/20+u),X=960+sin(i*2.4)*d*850+sin(d*9+i)*30,Y=800-d*740;x.globalAlpha=min(1,d*5,(1-d)*4);x.save();x.translate(X,Y);x.rotate(sin(i)*.25*d);T(w(i),0,0,22+d*38,'#ffe9bd',800);x.restore()}x.globalAlpha=1;
+ for(const d of[-1,1]){poly([[960,850],[960+d*560,780],[960+d*560,990],[960,1050]],'#fff7e6');for(let k=0;k<4;k++)line(960+d*60,885+k*38,960+d*500,828+k*38,'#c9b48f',8)}line(960,850,960,1050,'#a9875c',8);title(430,230,'#fff','#ffb400')},
+// conveyor belt of cargo boxes
+u=>{bg('#e8eef5','#aab9cc');title(240,230,'#14213d','#fff');const lane=(Y,dir,o)=>{box(-20,Y,1960,50,'#2b2d42',20);for(let i=0;i<14;i++)circ(i*150+30,Y+75,28,'#555b6e','#2b2d42',8);for(let k=0;k<5;k++){const X=mod(k*440+u*2200*dir,2200)-240;box(X,Y-170,300,170,'#c98f4e',10);box(X+120,Y-170,60,40,'#e8c38b');T(w(k+o),X+150,Y-70,38,'#3b240f')}};lane(580,1,0);lane(900,-1,4)},
+// skyline rising
+u=>{bg('#ff9e7a','#5b3b8c');circ(1550,230,110,'#ffe3a3');for(let i=0;i<8;i++){const g=min(1,max(0,sin(u*Math.PI)*3.2-i*.12)),h=(300+(i*137)%330)*g,X=60+i*232;box(X,1000-h,200,h,i%2?'#1f1a3d':'#33285c',8);
+ for(let r=0;r<h/60-1;r++)for(let k=0;k<4;k++)if((r*3+k+i+floor(u*16))%5)box(X+20+k*45,1020-h+r*60,24,30,'#ffd97a');if(g>.8){poly([[X+10,1000-h],[X+100,940-h],[X+190,1000-h]],'#e63946');box(X+5,870-h,190,58,'#fff',12);T(w(i),X+100,899-h,32,'#33285c')}}box(0,1000,1920,80,'#14102b');title(190,230,'#fff','#33285c')},
+// jigsaw assembling
+u=>{bg('#243447','#0b121b');const e=min(1,max(0,sin(u*Math.PI)*1.8-.25));let i=0;for(let r=0;r<3;r++)for(let k=0;k<3;k++){const mid=r==1&&k==1;if(mid)continue;const tx=360+k*400,ty=170+r*250,a=i*2.3,X=tx+cos(a)*900*(1-e),Y=ty+sin(a)*700*(1-e);x.save();x.translate(X+200,Y+125);x.rotate((1-e)*(i%2?1.4:-1.4));box(-196,-121,392,242,C[i%4],16);circ(196,0,38,C[i%4]);circ(0,121,38,C[i%4]);T(w(i),0,0,52,'#fff');x.restore();i++}
+ box(764,424,392,242,'#fff',16);title(545,90,'#243447','#0000',undefined,960,350)},
+// growing word tree
+u=>{bg('#e9f7df','#a7d8a0');box(0,990,1920,90,'#5a8f4e');const g=min(1,max(0,sin(u*Math.PI)*2.2-.1)),br=(a,b,d,e,lw)=>{x.lineCap='round';line(a,b,a+(d-a)*g,b+(e-b)*g,'#6b4226',lw)};br(960,1000,960,430,74);
+ const tips=[[330,640],[420,390],[650,220],[960,150],[1270,220],[1500,390],[1590,640],[1330,760]];tips.forEach(([X,Y],i)=>{br(960,820-(i<4?i:7-i)*80,X,Y,24);const k=min(1,max(0,g*3-2));if(k){x.save();x.translate(X,Y+sin(u*TAU*2+i)*8);x.scale(k,k);x.fillStyle=['#2d9c5a','#7ab929','#14866d'][i%3];x.beginPath();x.ellipse(0,0,165,80,0,0,TAU);x.fill();T(w(i),0,0,40,'#fff',800);x.restore()}});box(600,430,720,190,'#fffffff2',95);title(527,170,'#1e5b34','#0000',undefined,960,620)}];
+const NAMES='Marketing|Insurance|Startup|Security|Healthcare|Education|Logistics|Property|Strategy|Growth'.split('|');
+let v=0;
+function pick(i){v=i;$('name').textContent=(i+1)+' of 10: '+NAMES[i];[...$('nums').children].forEach((e,j)=>e.setAttribute('aria-pressed',i==j))}
+const draw=u=>{x.globalAlpha=1;x.shadowBlur=0;draws[v](u);x.globalAlpha=1};
+for(let i=0;i<10;i++){const e=document.createElement('button');e.textContent=i+1;e.onclick=()=>{location.hash='v'+(i+1);pick(i)};$('nums').append(e)}
+const route=()=>pick(min(9,max(0,(parseInt(location.hash.slice(2))||1)-1)));onhashchange=route;route();
+c.onclick=()=>document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.();
+const t0=performance.now();(function loop(m){draw(max(0,m-t0)/8000%1);requestAnimationFrame(loop)})(t0);
+</script>

@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten Green-Screen Loops</title>
+<meta name="claude:search" content="Ten looping animated green-screen frames for seasons and occasions, from frosty snow to fireworks and underwater bubbles. Pick a scene by name and tap to view full screen.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font:14px system-ui,sans-serif}
+body{margin:0;background:#0b0b10;color:#eee}
+canvas{width:100%;max-height:80vh;object-fit:contain;display:block}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;justify-content:center}
+button{background:#1d1d27;color:#eee;border:1px solid #444;border-radius:99px;padding:8px 14px;font:inherit}
+button[aria-pressed=true]{background:#eee;color:#111}
+</style>
+<canvas id="c" width="1920" height="1080" aria-label="Animated green-screen frame"></canvas>
+<nav id="n"></nav>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1920,H=1080,TAU=Math.PI*2,T=15;
+let s;const R=(a=1,b=0)=>(s=s*16807%2147483647,b+s/2147483647*(a-b));
+const circ=(a,b,r)=>{x.beginPath();x.arc(a,b,Math.max(r,0),0,TAU);x.fill()};
+const line=(a,b,d,e)=>{x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()};
+const poly=p=>{x.beginPath();p.forEach(([a,b])=>x.lineTo(a,b));x.closePath();x.fill()};
+const shape={
+ dot:r=>circ(0,0,r*.5),
+ flake:r=>{x.lineWidth=r*.09;x.lineCap='round';for(let i=0;i<6;i++){x.rotate(TAU/6);line(0,0,0,-r);line(0,-r*.55,r*.28,-r*.8);line(0,-r*.55,-r*.28,-r*.8)}},
+ heart:r=>{x.beginPath();x.moveTo(0,r*.8);x.bezierCurveTo(-r*1.5,-r*.2,-r*.6,-r*1.1,0,-r*.35);x.bezierCurveTo(r*.6,-r*1.1,r*1.5,-r*.2,0,r*.8);x.fill()},
+ leaf:r=>{x.beginPath();x.moveTo(0,-r);x.quadraticCurveTo(r,0,0,r);x.quadraticCurveTo(-r,0,0,-r);x.fill();x.strokeStyle='#0005';x.lineWidth=2;line(0,-r*.8,0,r*1.2)},
+ petal:r=>{x.beginPath();x.moveTo(0,r);x.bezierCurveTo(-r,0,-r*.7,-r,-r*.2,-r*.7);x.lineTo(0,-r*.5);x.lineTo(r*.2,-r*.7);x.bezierCurveTo(r*.7,-r,r,0,0,r);x.fill()},
+ bubble:r=>{x.lineWidth=r*.1;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();circ(-r*.35,-r*.35,r*.17)},
+ confetti:(r,f)=>x.fillRect(-r/2,-r*f/2,r,r*f*.9),
+ bat:(r,f)=>{const w=r*(.35+.65*Math.abs(f));for(const d of[-1,1])poly([[0,-r*.2],[d*w,-r*.7],[d*r*1.5,-w*.2],[d*r,0],[d*r*.6,-r*.1],[d*r*.3,r*.3],[0,r*.3]]);circ(0,-r*.2,r*.25)},
+ star:r=>poly([[0,-r],[r*.2,-r*.2],[r,0],[r*.2,r*.2],[0,r],[-r*.2,r*.2],[-r,0],[-r*.2,-r*.2]])
+};
+// panels: [x,y,w,h,corner radius]; vy: screens travelled per loop (negative rises)
+const V=[
+ ['Frosty Night','#06183f','#2a78b8','flake',['#fff','#cfefff'],170,1,[[210,160,1500,760,40]],'#dff'],
+ ['New Year Fireworks','#02020c','#251150','star',['#ffd35c','#fff1bd'],130,0,[[360,430,1200,560,30]],'#ffd35c'],
+ ['Valentine Hearts','#6d0432','#ff6f9f','heart',['#fff','#ff2f68','#ffc2d4'],90,-1,[[560,110,800,860,400]],'#ffe1ea'],
+ ['Autumn Fall','#3b1405','#d97b18','leaf',['#ffb32b','#e3521b','#8f2d0c','#ffd96a'],120,1,[[130,150,1180,780,24]],'#ffe3a6'],
+ ['Cherry Blossom','#8fb8e8','#ffe3ee','petal',['#ff9fc0','#ffc8da','#fff'],150,1,[[110,150,800,780,36],[1010,150,800,780,36]],'#fff'],
+ ['Deep Sea','#01101f','#087f95','bubble',['#bff7ff','#6fdcee'],110,-1,[[260,180,1400,720,120]],'#7ff'],
+ ['Birthday Confetti','#2a1170','#e0357e','confetti',['#ffe14a','#35e0ff','#fff','#ff7a3d'],260,2,[[240,200,1440,720,20]],'#fff'],
+ ['Halloween Moon','#0b0414','#5a1d63','bat',['#07020b','#160820'],34,0,[[180,420,1560,560,30]],'#ff8a1f'],
+ ['Firefly Forest','#010d0b','#12462f','dot',['#e8ff75','#fff3a0'],110,0,[[690,70,540,940,60]],'#cfff70'],
+ ['Neon Retro','#0d0230','#c0207e','star',['#fff','#6ff6ff'],100,0,[[310,110,1300,640,16]],'#29f0ff']
+];
+let cur=0,P=[];
+function pick(i){cur=i;s=11+i*97;const v=V[i];
+ P=Array.from({length:v[5]},()=>{const z=R()**2;return{x:R(W),y:R(H),r:8+z*(i==5?55:34),a:R(1,.5),ph:R(TAU),k:Math.round(R(4,1)),sw:R(60,10),col:v[4][Math.floor(R(v[4].length))]}});
+ [...n.children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j))}
+function scenery(i,u){
+ if(i==1)for(let k=0;k<12;k++){const q=(u*5+k*.37)%1,cx=160+(k*617)%1600,cy=90+(k*233)%300;
+  x.globalAlpha=1-q;x.fillStyle=['#ffd35c','#ff5ca8','#62e6ff'][k%3];
+  for(let j=0;j<44;j++){const a=j*TAU/44,d=(1-(1-q)**3)*(j%2?270:170);circ(cx+Math.cos(a)*d,cy+Math.sin(a)*d+q*q*90,6*(1-q)+1)}}
+ if(i==7){x.shadowColor='#ff9a2a';x.shadowBlur=90;x.fillStyle='#ffc45a';circ(1500,230,170);x.shadowBlur=0}
+ if(i==8){x.fillStyle='#020806';for(let k=0;k<26;k++){const cx=k*80,h=300+(k*173)%520;poly([[cx-110,H],[cx,H-h],[cx+110,H]])}}
+ if(i==9){x.fillStyle='#ffb03a';circ(960,800,230);x.fillStyle='#13022f';x.fillRect(0,800,W,280);
+  x.strokeStyle='#29f0ff';x.lineWidth=3;for(let k=-14;k<=14;k++)line(960+k*30,800,960+k*260,H);
+  for(let k=0;k<9;k++){const q=((k+u*30)%9)/9;line(0,800+q*q*280,W,800+q*q*280)}}
+}
+function frame(t){
+ const u=t%T/T,v=V[cur];x.globalAlpha=1;
+ const g=x.createLinearGradient(0,0,cur%3?0:W,H);g.addColorStop(0,v[1]);g.addColorStop(1,v[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ scenery(cur,u);
+ const bit=p=>{
+  const span=H+200,drift=cur==8||cur==1||cur==9;
+  let y=((p.y+u*span*v[6])%span+span)%span-100,X=p.x+Math.sin(u*TAU*p.k+p.ph)*p.sw;
+  if(drift)y=p.y+Math.cos(u*TAU*p.k+p.ph)*(cur==8?70:8);
+  if(cur==7){X=(p.x+u*(W+200)*(p.k%2+1))%(W+200)-100;y=p.y*.6+Math.sin(u*TAU*6+p.ph)*30}
+  x.save();x.translate(X,y);x.fillStyle=x.strokeStyle=p.col;
+  x.globalAlpha=p.a*(drift?.55+.45*Math.sin(u*TAU*p.k*3+p.ph):1);
+  if(cur==8){x.shadowColor=p.col;x.shadowBlur=30}
+  const flap=Math.sin(u*TAU*(cur==7?40:p.k*4)+p.ph);
+  if(cur!=7&&cur!=5&&!drift)x.rotate(p.ph+u*TAU*(p.k-2));
+  shape[v[3]](cur==7?p.r*1.4:p.r,flap);x.restore()};
+ P.forEach(bit);
+ for(const[a,b,w,h,r]of v[7]){x.globalAlpha=1;x.fillStyle='#00ff00';x.beginPath();x.roundRect(a,b,w,h,r);
+  x.shadowColor=v[8];x.shadowBlur=35;x.fill();x.shadowBlur=0;x.strokeStyle=v[8];x.lineWidth=8;x.stroke()}
+}
+const n=document.getElementById('n');
+V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+v[0];b.onclick=()=>{location.hash='v'+(i+1);pick(i)};n.append(b)});
+const route=()=>pick(Math.min(9,Math.max(0,(parseInt(location.hash.slice(2))||1)-1)));
+onhashchange=route;route();
+c.onclick=()=>document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.();
+const t0=performance.now();(function loop(m){frame(Math.max(0,m-t0)/1000);requestAnimationFrame(loop)})(t0);
+</script>

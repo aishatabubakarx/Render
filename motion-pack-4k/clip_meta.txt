@@ -1,0 +1,151 @@
+1|Golden snowflakes and bokeh around a green screen|gold snowflakes,bokeh,red,navy,christmas,xmas,green screen,chroma key,holiday,frame,winter,festive|15|HO,BG|a green screen panel framed by festive decoration
+2|Frosty blue snowflake frame green screen|ice,frost,blue,snowflake border,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+3|Fireworks and gold stars around green screen|fireworks,new year,stars,night sky,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+4|Pink hearts around an oval green screen|valentine,hearts,pink,love,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+5|Autumn leaves around a green screen|fall,orange leaves,harvest,thanksgiving,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+6|Cherry blossom petals with two green screens|sakura,spring,split screen,pink petals,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+7|Underwater bubbles around a green screen|ocean,bubbles,aquatic,teal,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+8|Colorful confetti around a green screen|birthday,party,confetti,celebration,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+9|Halloween moon and bats green screen frame|halloween,bats,full moon,spooky,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+10|Fireflies forest with vertical green screen|fireflies,forest,vertical phone,night,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+11|Retro neon grid with green screen|synthwave,retro,80s,neon grid,green screen,chroma key,frame,placeholder,copy space,border,seasonal,video template|8|BG,HO|an animated border around a green screen area
+12|Gold dust nebula cloud drifting on black|nebula,golden cloud,shimmer,drifting,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+13|Gold particle halo ring on black|halo,ring,circle,golden,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+14|Gold particle silk wave on black|wave,flowing,ribbon,golden,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+15|Gold particle spiral galaxy on black|galaxy,spiral,cosmos,rotation,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+16|Rose gold particle vortex on black|vortex,rose gold,swirl,rotation,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+17|Twin gold dust clouds on black|two clouds,cluster,golden,floating,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+18|Gold particle ribbons flowing on black|ribbons,strands,flow,golden,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+19|Silver particle sphere rotating on black|sphere,silver,globe,rotation,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+20|Rising column of gold particles on black|rising,column,beam,golden,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+21|Blue particle starburst on black|starburst,blue,radial,expanding,particles,dust,glitter,sparkle,black background,abstract,glow,elegant|8|AB,BG|glowing particles moving on black
+22|Soft gentle snowfall on black|soft snow,gentle,calm,peaceful,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+23|Heavy blizzard snow on black|blizzard,storm,heavy snow,wind,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+24|Snow blowing from the left on black|wind,blowing snow,left to right,drift,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+25|Snow blowing from the right on black|wind,blowing snow,right to left,drift,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+26|Large soft bokeh snow on black|bokeh,defocused,soft circles,depth,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+27|Crystal snowflakes falling on black|crystals,ice flakes,rotating,detailed,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+28|Swirling snow flurry on black|swirl,flurry,wavy,turbulence,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+29|Snow flying toward the camera on black|toward camera,flight,depth,tunnel,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+30|Fine powder snow on black|powder,fine particles,dense,light snow,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+31|Warm golden snow on black|warm light,candlelight,golden snow,cozy,snow,snowfall,winter,snowflakes,black background,overlay,cold,christmas|5|NA,BG|falling snow on black for screen blending
+32|Incoming call screen on blue background|blue screen,classic,call buttons,ringtone,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+33|Incoming call with avatar on dark screen|avatar,unknown caller,dark mode,contact,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+34|Incoming call buttons on magenta key screen|magenta screen,chroma key,keying,call buttons,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+35|Slide to answer incoming call screen|slide to answer,swipe,lock screen,gesture,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+36|Incoming video call screen|video call,video chat,camera preview,online meeting,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+37|Incoming call notification banner|notification,banner,popup,alert,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+38|Incoming call with neon ripple rings|neon,ripples,rings,pulse,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+39|Minimal light incoming call screen|light mode,minimal,white,clean,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+40|Incoming call on sunset glass card|glassmorphism,gradient,sunset,card,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+41|Vertical smartphone with incoming call|device mockup,vertical,handset,unknown caller,incoming call,phone,smartphone,ringing,accept,decline,interface,mobile screen|19|TE,SS|an incoming phone call interface
+42|Orange fireball explosion on black|orange,fire,flames,detonation,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+43|White smoke blast on black|white,smoke,monochrome,dust blast,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+44|Blue plasma explosion on black|blue,plasma,energy,sci fi,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+45|Green toxic explosion on black|green,toxic,chemical,fantasy,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+46|Violet nova explosion on black|purple,nova,magic,space,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+47|Ground burst explosion on black|ground,upward blast,eruption,dirt,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+48|Explosion with expanding dust ring|dust ring,shockwave,ring,expanding,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+49|Two explosions in sequence on black|double blast,two bursts,chain reaction,action,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+50|Mushroom cloud explosion on black|mushroom cloud,rising smoke,column,huge blast,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+51|Ember cloud burst on black|embers,sparks,glowing,scatter,explosion,blast,burst,fireball,debris,vfx,black background,impact|8|AB,BG|a burst of cloud and debris on black
+52|Red rose petals falling on black|rose,red petals,valentine,love,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+53|Pink blossom petals falling on black|pink,blossom,spring,sakura,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+54|White petals falling on black|white,bridal,pure,ceremony,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+55|Golden petals falling on black|gold,luxury,golden,award,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+56|Red petals blowing in a crosswind|crosswind,blowing,red,breeze,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+57|Petals swirling in a whirlpool on black|whirlpool,swirl,spiral,rotation,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+58|Petals rising upward on black|rising,upward,floating,reverse,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+59|Petals bursting from the center on black|burst,radial,celebration,center,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+60|Close up red petals drifting on black|close up,large petals,macro style,slow,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+61|Petal showers from both sides on black|side shower,both sides,confetti style,entrance,petals,flower,falling,romantic,floral,black background,overlay,wedding|14|NA,BG|flower petals moving on black
+62|Floating clocks drifting on black|floating clocks,many clocks,black and white,drift,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+63|Time tunnel of clocks rushing forward|tunnel,time travel,zoom,depth,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+64|Grand vintage clock with spinning rings|vintage clock,antique,rings,golden,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+65|Clockwork gears turning with a clock|gears,cogs,mechanism,machinery,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+66|Clocks falling and tumbling|falling,tumbling,white background,time flies,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+67|Hourglass with flowing sand|hourglass,sand timer,patience,flow,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+68|Flip clock countdown|flip clock,digital,timer,numbers,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+69|Clock pendulums swinging in a wave|pendulum,wave motion,swinging,rhythm,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+70|Spiral vortex of clocks|spiral,vortex,hypnotic,purple,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+71|Sundial with moving shadow and sun|sundial,sun,shadow,ancient,time,clock,deadline,schedule,hours,passing time,countdown,concept|8|AB,OB|an animated concept about time
+72|Burning fire rectangle frame|fire,flames,burning,rectangle,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+73|Swirling fire portal ring|portal,ring of fire,swirl,magic,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+74|Electric lightning frame|lightning,electricity,blue,voltage,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+75|Flame lower third on black|lower third,flames,title bar,broadcast,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+76|White smoke rectangle frame|smoke,fog,white,mist,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+77|Sparkler tracing a golden frame|sparkler,tracing,golden,drawing,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+78|Ice crystals growing into a frame|ice,crystals,frozen,winter,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+79|Rainbow neon plasma frame|neon,plasma,rainbow,colorful,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+80|Green fire triangle frame|triangle,green fire,mystic,shape,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+81|Ember corner brackets with rising sparks|corners,brackets,embers,sparks,frame,border,glowing,black background,overlay,copy space,effect,energy|8|AB,BG|a glowing animated frame with an empty centre
+82|Loading bar from 2026 to 2027|loading bar,progress bar,2026,transition,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+83|Progress ring changing 2026 to 2027|progress ring,percentage,circle,2026,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+84|Battery charging for 2027|battery,charging,power,ready,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+85|Liquid filling the number 2027|liquid,water fill,blue,numbers,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+86|Number reels rolling from 2026 to 2027|odometer,rolling digits,flip,year change,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+87|Blocks building up for 2027|blocks,building,construction,grid,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+88|Calendar page turning to January 2027|calendar,page flip,december 31,january 1,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+89|Countdown to 2027 with confetti|three two one,confetti,happy new year,party,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+90|Terminal booting the year 2027|terminal,computer code,technology,boot,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+91|Lights gathering into 2027|light dots,particles,forming,glowing numbers,new year,2027,loading,progress,celebration,new year eve,january,countdown|15|HO,SS|a new year 2027 transition animation
+92|Neon quote bubble drawing on|neon,outline,purple,glow,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+93|Paper quote card with ornaments|paper,card,vintage,elegant,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+94|Giant quotation marks opening on yellow|yellow,bold,big marks,reveal,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+95|Blank chat message bubbles popping up|chat,conversation,social,messaging,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+96|Chalk speech bubble on green board|chalkboard,chalk,school,hand drawn,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+97|Comic speech burst on pink|comic,pop art,burst,shout,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+98|Glass quote card with bokeh lights|glass,bokeh,modern,floating,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+99|Minimal editorial quote lines|minimal,editorial,lines,white,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+100|Thought cloud on blue sky|thought bubble,cloud,idea,thinking,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+101|Pinned sticky note swinging|sticky note,pin,cork board,reminder,quote,speech bubble,quotation marks,copy space,testimonial,message,template,text box|8|BG,SS|an empty quote box with space for text
+102|Invoice title with finance word cloud|word cloud,typography,keywords,topographic,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+103|Invoice document filling in line by line|document,paperwork,form,total,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+104|Invoice report bar chart growing|bar chart,graph,report,growth,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+105|Paid stamp landing on an invoice|paid stamp,approved,settled,red stamp,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+106|Receipt printing from a slot|receipt,printer,purchase,shopping,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+107|Rotating finance word sphere with invoice title|word sphere,rotating,3d style,tags,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+108|Calculator totaling an invoice amount|calculator,calculation,total,sum,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+109|Invoice sliding out of an envelope|envelope,mail,send,delivery,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+110|Coins stacking up for an invoice due|coins,stacking,savings,debt,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+111|Invoice kinetic typography wall|kinetic typography,red,scrolling text,repeat,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+112|Invoice title over a perspective grid floor|perspective,grid floor,neon blue,horizon,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+113|Invoice title in a finance word network|network,connections,nodes,data,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+114|Finance words flying past an invoice title|depth,fly through,purple,zoom,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+115|Finance words orbiting a golden invoice title|orbit,gold,rings,rotation,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+116|Invoice title with falling finance data|data rain,green,digital,scanning,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+117|Invoice title in a colorful word tile mosaic|tiles,mosaic,flat design,colorful,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+118|Invoice badge with rotating finance sunburst|sunburst,light background,corporate,rotating,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+119|Magnifying glass searching invoice words|magnifying glass,search,audit,inspection,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+120|Invoice title with floating finance bubbles|bubbles,teal,floating,rising,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+121|Split flap board spelling invoice|split flap,airport board,flip letters,reveal,invoice,billing,payment,finance,accounting,business,money,bill|3|BF,SS|an animated invoice and billing concept
+122|Marketing title with megaphone word burst|megaphone,advertising,brand,campaign,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+123|Insurance title with umbrella and falling words|umbrella,protection,policy,coverage,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+124|Startup title with rocket launch|rocket,launch,entrepreneur,innovation,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+125|Cyber security title with locking padlock|cyber security,padlock,privacy,firewall,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+126|Healthcare title with heartbeat monitor line|heartbeat,medical,ecg,hospital,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+127|Education title with words flying from a book|open book,learning,school,knowledge,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+128|Logistics title with cargo conveyor belt|conveyor,cargo,delivery,supply chain,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+129|Property title with rising city skyline|real estate,skyline,mortgage,buildings,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+130|Strategy title with jigsaw pieces assembling|jigsaw,puzzle,teamwork,planning,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+131|Growth title with a growing word tree|tree,growing,development,success,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+132|Travel title with airplane circling a globe|airplane,globe,vacation,tourism,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+133|Cuisine title with a lifting serving cloche|cloche,restaurant,food,chef,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+134|Fitness title with a lifting barbell|barbell,gym,workout,exercise,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+135|Music title with equalizer bars|equalizer,audio,notes,concert,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+136|Photography title with camera shutter iris|shutter,camera,aperture,lens,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+137|Ecology title with wind turbines on hills|wind turbine,environment,renewable,sustainability,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+138|Science title with orbiting atom words|atom,research,physics,laboratory,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+139|Sports title on an LED scoreboard|scoreboard,stadium,game,ticker,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+140|Fashion title over a lit runway|runway,catwalk,spotlight,style,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+141|Coffee title with a steaming cup|coffee cup,steam,cafe,drink,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+142|Shopping title with swinging bags|shopping bags,sale,retail,discount,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+143|Banking title with a turning vault wheel|vault,safe,bank,savings,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+144|Hiring title with a candidate card carousel|recruitment,candidates,jobs,career,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+145|Schedule title with a filling calendar|calendar,planner,appointments,organization,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+146|Message title with flying paper planes|paper plane,send,communication,mail,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+147|Innovation title with a glowing light bulb|light bulb,idea,creativity,inspiration,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+148|Farming title with sprouting crop rows|agriculture,crops,harvest,field,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+149|Software title with a typing code editor|code editor,programming,developer,terminal,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+150|News title broadcast graphic with ticker|breaking news,broadcast,ticker,headline,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words
+151|Charity title with hearts filling a jar|donation,hearts,jar,volunteer,keywords,word cloud,kinetic typography,title,business,concept,text animation,presentation|8|BF,SS|an animated topic title with related words

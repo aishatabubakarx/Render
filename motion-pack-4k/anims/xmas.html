@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golden Snow Green-Screen Frame</title>
+<meta name="claude:search" content="A looping Christmas video animation with golden snowflakes and bokeh around a green-screen panel on a red-to-navy background. Tap to view full screen.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#000}
+body{display:grid;place-items:center}
+canvas{width:100%;height:100%;object-fit:contain;display:block}
+</style>
+<canvas id="c" width="1920" height="1080" aria-label="Golden snowflakes around a green screen"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1920,H=1080,T=15,TAU=Math.PI*2;
+let s=7;const R=(a=1,b=0)=>(s=s*16807%2147483647,b+(s/2147483647)*(a-b));
+const sprite=(n,f)=>{const e=document.createElement('canvas');e.width=e.height=n*2;const g=e.getContext('2d');g.scale(2,2);g.translate(n/2,n/2);f(g,n/2);return e};
+const flakes=[0,1,2,3].map(v=>sprite(160,(g,r)=>{
+ g.strokeStyle='#ffc94d';g.lineCap='round';g.shadowColor='#ff9d00';g.shadowBlur=8;
+ const L=r*.86,line=(a,b,d,e,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.stroke()};
+ for(let i=0;i<6;i++){g.save();g.rotate(i*TAU/6);line(0,0,0,-L,4.5);
+  for(let k=1;k<=2+v%2;k++){const y=-L*(.25+k*.2),l=L*(.32-k*.06+v*.025);
+   line(0,y,l*.8,y-l*.65,3.2);line(0,y,-l*.8,y-l*.65,3.2)}
+  if(v>1){line(0,-L*.28,L*.24,-L*.14,3)}
+  g.fillStyle='#ffe08a';g.beginPath();g.arc(0,-L,4,0,TAU);g.fill();g.restore()}
+ g.shadowBlur=0;g.globalCompositeOperation='source-atop';
+ for(let i=0;i<260;i++){g.fillStyle=R()<.5?'#fff3b8':'#e8930c';g.fillRect(R(r,-r),R(r,-r),2.5,2.5)}
+}));
+const dot=(col,soft)=>sprite(64,(g,r)=>{const q=g.createRadialGradient(0,0,0,0,0,r);
+ q.addColorStop(0,col+'ff');q.addColorStop(soft,col+'dd');q.addColorStop(1,col+'00');
+ g.fillStyle=q;g.fillRect(-r,-r,2*r,2*r)});
+const bokeh=['#ffd45a','#ff9a1f','#ffeaa0'].map(k=>dot(k,.7)),spark=dot('#ffe27a',.2);
+// weighted to the borders, like the reference
+const place=()=>{const k=R();
+ if(k<.34)return[R()<.5?R(170,-20):R(W+20,W-170),R(H)];
+ if(k<.8)return[R(W),R()<.5?R(160,-20):R(H+20,H-170)];
+ return[R(W),R(H)]};
+const make=(n,type)=>Array.from({length:n},()=>{const[px,py]=place();
+ return{type,px,py,size:type==0?18+R()**2.2*100:type==1?8+R()**2*34:3+R()*9,
+ wraps:R()<.75?1:2,dx:R(40,6),turns:Math.round(R(2,-2)),beat:1+Math.floor(R(7)),ph:R(TAU),a:R(1,.55),img:Math.floor(R(type==0?4:3))}});
+const P=[...make(300,2),...make(120,1),...make(190,0)];
+const bg=x.createLinearGradient(0,0,W,H*.55);
+[[0,'#b00012'],[.3,'#8e0220'],[.65,'#3b0640'],[1,'#08045c']].forEach(a=>bg.addColorStop(...a));
+function frame(t){
+ const u=(t%T)/T;x.globalAlpha=1;x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const panel=()=>{x.globalAlpha=1;x.shadowColor='#0008';x.shadowBlur=24;x.fillStyle='#0ecb42';
+  x.beginPath();x.roundRect(160,156,1600,764,42);x.fill();x.shadowBlur=0};
+ const draw=p=>{
+  const span=H+160,y=(p.py+80+u*span*p.wraps)%span-80,X=p.px+Math.sin(u*TAU*p.wraps+p.ph)*p.dx;
+  x.globalAlpha=p.a*(.72+.28*Math.sin(u*TAU*p.beat+p.ph));
+  x.save();x.translate(X,y);
+  if(p.type==0)x.rotate(p.ph+u*TAU*p.turns);
+  const img=p.type==0?flakes[p.img]:p.type==1?bokeh[p.img]:spark;
+  x.drawImage(img,-p.size/2,-p.size/2,p.size,p.size);x.restore()};
+ P.forEach(draw);panel();P.slice(0,28).forEach(draw);
+}
+const t0=performance.now();
+(function loop(n){frame(Math.max(0,n-t0)/1000);requestAnimationFrame(loop)})(t0);
+c.onclick=()=>document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.();
+</script>

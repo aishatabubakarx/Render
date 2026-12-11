@@ -1,0 +1,66 @@
+name: Render stock clips
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Clip numbers, comma separated (blank = all 151). Try 1,13,72 first.
+        required: false
+        default: ''
+      publish:
+        description: artifact (default) or release (2 GiB max per file, longer clips may exceed it)
+        type: choice
+        default: artifact
+        options: [artifact, release]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 stock_csv.py output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-pack
+          path: output/*.csv
+      - if: ${{ inputs.publish == 'release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "pack-${{ github.run_number }}" --title "Clips ${{ github.run_number }}" --notes "Rendered clips" output/*.csv
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core fonts-noto-color-emoji
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - run: python render.py --ids "$IDS" --shard ${{ matrix.shard }} --shards 25 --workers 3
+        env:
+          IDS: ${{ inputs.ids }}
+      - if: ${{ !cancelled() && inputs.publish == 'artifact' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: clips-${{ matrix.shard }}-0
+          path: |
+            output/*.mov
+            output/*.jpg
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: ignore
+      - if: ${{ !cancelled() && inputs.publish == 'release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          for f in output/*.mov output/*.jpg; do gh release upload "pack-${{ github.run_number }}" "$f" --clobber; done
