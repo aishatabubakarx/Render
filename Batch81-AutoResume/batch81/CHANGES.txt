@@ -1,4 +1,0 @@
-Replaced 453 descending constant smoothstep calls with the complementary ascending form. This avoids undefined GLSL behavior across drivers. Added checks for invalid highlights before bloom and a neighboring sample fallback for out-of-range scene pixels.
-Offline capture now suppresses the live preview loop. WebGL errors, context loss and completely black frames in the middle of a film halt the job before that frame is written.
-qa_films.py now samples both segment boundaries as well as the original windows. Use a fresh output directory for a new scan.
-Checked all 81 JavaScript scene updates at 600 frame times per film for nonfinite values in updated geometry attributes. Repeated sampled seeks around the joins and checked geometry and transform hashes. These checks passed. No finished movies were supplied. Browser playback and final 4K output have not been visually verified.
