@@ -29,7 +29,7 @@ jobs:
   # One runner per shard: each downloads only its own ~6 GB artifact, uploads it, then finishes.
   upload:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
       fail-fast: false
@@ -104,7 +104,7 @@ jobs:
   # Small job: only the non-clip (pack) artifacts, searched for CSV files.
   csv:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
