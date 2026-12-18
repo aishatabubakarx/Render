@@ -1,0 +1,101 @@
+name: Render stock clips and images
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Video IDs or ranges, e.g. 2,62,142-144. Blank renders all 521 videos and 145 stills."
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          IDS: ${{ inputs.ids }}
+        run: python3 plan.py
+      - uses: actions/upload-artifact@v7
+        name: Video metadata for AishatAbubakar
+        with:
+          name: stock-pack-videos-AishatAbubakar
+          path: selected/videos/AishatAbubakar_*.csv
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        name: Video metadata for Shutterstock
+        with:
+          name: stock-pack-videos-Shutterstock
+          path: selected/videos/Shutterstock_*.csv
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        name: Video metadata for Pond5
+        with:
+          name: stock-pack-videos-Pond5
+          path: selected/videos/Pond5_*.csv
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.photos == 'true'
+        with:
+          name: stock-pack-images-AishatAbubakar
+          path: selected/images/AishatAbubakar_*.csv
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.photos == 'true'
+        with:
+          name: stock-pack-images-Shutterstock
+          path: selected/images/Shutterstock_*.csv
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.photos == 'true'
+        with:
+          name: stock-pack-images-Pond5
+          path: selected/images/Pond5_*.csv
+          archive: false
+          if-no-files-found: error
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Render ${{ matrix.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-liberation
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - run: python -u render.py --ids "${{ matrix.ids }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: clips-${{ matrix.key }}
+          path: output/*.mov
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: images-${{ matrix.key }}
+          path: images/*.jpg
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
