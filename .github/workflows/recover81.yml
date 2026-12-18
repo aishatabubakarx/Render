@@ -1,0 +1,209 @@
+name: Recover Batch81
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Original render run ID
+        required: true
+        type: string
+        default: '50143870531'
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: stock-upload
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.scan.outputs.parts }}
+      films: ${{ steps.scan.outputs.films }}
+      parts_count: ${{ steps.scan.outputs.parts_count }}
+      films_count: ${{ steps.scan.outputs.films_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        shell: python
+        env:
+          SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import sys,os; sys.path.insert(0,os.getcwd())
+          import os,json,subprocess
+          from render_films import CLIPS
+          from stock_push import TARGETS,done_names
+          run=os.environ['SOURCE']
+          if not run.isdecimal(): raise ValueError('Provide a numeric render run ID')
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(path):
+           return subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}'+path,'--paginate','--slurp'])
+          meta=json.loads(api(''))[0]
+          if meta['path']!='.github/workflows/render.yml' or meta['status']!='completed':
+           raise ValueError('Expected a completed render.yml run')
+          files={a['name']:str(a['id']) for page in json.loads(api('/artifacts?per_page=100')) for a in page['artifacts'] if not a['expired']}
+          if not any(k.startswith(('cp25-','clips-')) for k in files): raise ValueError('No usable clips or checkpoints. Verify run ID and artifact retention.')
+          parts=[];films=[]
+          for key,c in CLIPS.items():
+           pending=[n for n,v in TARGETS.items() if c['out'] not in done_names(v['rec'])]
+           if not pending: continue
+           full=files.get(f"clips-{c['idx']}-0",'')
+           old={} if full else {str(i):files[f'cp25-{key}-{i}'] for i in range(24) if f'cp25-{key}-{i}' in files}
+           missing=[] if full else [i for i in range(24) if str(i) not in old]
+           for i in range(0,len(missing),6):
+            parts.append(dict(key=key,group=i,ids=missing[i:i+6]))
+           films.append(dict(key=key,full=full,old=json.dumps(old),fresh=bool(missing),idx=c['idx']))
+           print(key,','.join(pending),'finished' if full else f'{len(old)} saved, {len(missing)} to render')
+          print(len(films),'films pending')
+          if len(parts)>256: raise ValueError('Too many groups')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+           for k,rows in [('parts',parts),('films',films)]:
+            print(k+'='+json.dumps({'include':rows or [{'key':'skip'}]},separators=(',',':')),file=out)
+            print(k+'_count='+str(len(rows)),file=out)
+  render:
+    needs: plan
+    if: needs.plan.outputs.parts_count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri libglx-mesa0 libgles2 libgbm1
+          pip install playwright==1.49.1 numpy
+          python -m playwright install --with-deps chromium
+          python render_films.py check-gl || echo FILM_GL=swiftshader >> "$GITHUB_ENV"
+      - run: |
+          for part in ${{ join(matrix.ids, ' ') }}; do
+            python render_films.py part ${{ matrix.key }} "$part" --out segments
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-${{ matrix.key }}-${{ matrix.group }}
+          path: segments/*.mov
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+  deliver:
+    needs: [plan, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.films_count != '0' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.films) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install paramiko
+      - uses: actions/download-artifact@v4
+        if: matrix.fresh
+        with:
+          pattern: new-${{ matrix.key }}-*
+          path: segments
+          merge-multiple: true
+      - name: Restore and verify movie
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ITEM: ${{ toJSON(matrix) }}
+        run: |
+          import sys,os; sys.path.insert(0,os.getcwd())
+          import json,os,subprocess,zipfile,shutil,time
+          from pathlib import Path
+          from render_films import CLIPS,frames_in,merge
+          m=json.loads(os.environ['ITEM'])
+          key=m['key']
+          out=Path('output')/CLIPS[key]['out']
+          def get(aid,path):
+           path.parent.mkdir(exist_ok=True)
+           for i in range(3):
+            try:
+             with open('one.zip','wb') as f:
+              subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{int(aid)}/zip"],stdout=f,check=True)
+             with zipfile.ZipFile('one.zip') as z,z.open(path.name) as src,path.open('wb') as dst:
+              shutil.copyfileobj(src,dst)
+             return
+            except Exception:
+             if i==2: raise
+             time.sleep(6)
+            finally: Path('one.zip').unlink(missing_ok=True)
+          if m['full']: get(m['full'],out)
+          else:
+           for i,aid in json.loads(m['old']).items(): get(aid,Path('segments')/f'{key}.p{i}.mov')
+           merge(key,'segments','output')
+          if frames_in(out)!=(600,3840,2160): raise ValueError('Unexpected frame count or dimensions')
+      - uses: actions/upload-artifact@v4
+        if: matrix.full == ''
+        with:
+          name: clips-${{ matrix.idx }}-0
+          path: output/*.mov
+          compression-level: 0
+          overwrite: true
+          retention-days: 30
+      - name: Send only missing destinations
+        env:
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: |
+          git pull --ff-only
+          python - <<'PY'
+          from stock_push import *
+          pending_sites=[n for n,c in TARGETS.items() if pending(Path('output'),c['rec'],0,c['exts'])]
+          for n in pending_sites:
+              if not TARGETS[n]['creds'](): raise SystemExit('Missing credentials for '+n)
+          if run_once(Path('output'),pending_sites,False,0): raise SystemExit('Transfer failure')
+          PY
+      - name: Save successful receipts even on partial failure
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f .adobe_uploaded .shutterstock_uploaded .pond5_uploaded
+          git diff --cached --quiet && exit 0
+          git commit -m "Batch81 receipts ${{ matrix.key }}"
+          for i in {1..10}; do
+            git pull --rebase && git push && exit 0
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
+  verify:
+    needs: [plan, deliver]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - shell: python
+        run: |
+          import sys,os; sys.path.insert(0,os.getcwd())
+          from render_films import CLIPS
+          from stock_push import TARGETS,done_names
+          missing=[]
+          for n,c in TARGETS.items():
+              left=[k for k,v in CLIPS.items() if v['out'] not in done_names(c['rec'])]
+              print(n,len(CLIPS)-len(left),'recorded. Missing',left)
+              missing.extend(left)
+          if missing: raise SystemExit('Missing upload receipts')
