@@ -137,13 +137,6 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: python stock_push.py --collect-csv tmp --csv-dest . --label "$LABEL"
 
-      - name: Make the CSV files downloadable from the run page
-        uses: actions/upload-artifact@v4
-        with:
-          name: stock-csv-${{ env.LABEL }}
-          path: '*_run${{ env.LABEL }}*.csv'
-          if-no-files-found: ignore
-
       - name: Commit CSV files
         run: |
           git config user.name "github-actions[bot]"
