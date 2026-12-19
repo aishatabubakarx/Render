@@ -647,7 +647,7 @@
   "501_brown-light-rays.mov": "done",
   "502_red-light-rays.mov": "done",
   "503_amber-orange-light.mov": "done",
-  "504_yellow-gold-honeycomb.mov": "sending",
+  "504_yellow-gold-honeycomb.mov": "done",
   "505_deep-purple-concentric.mov": "sending",
   "506_brown-soft-glow.mov": "done",
   "507_yellow-diagonal.mov": "done",
@@ -658,7 +658,8 @@
   "512_pink-spotlight-beams.mov": "sending",
   "513_plum-light-rays.mov": "sending",
   "514_mint-concentric-rings.mov": "sending",
-  "515_blue-soap-bubbles-and.jpg": "done"
+  "515_blue-soap-bubbles-and.jpg": "done",
+  "515_blue-soap-bubbles-and.mov": "sending"
  },
  "host_key": "SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc"
 }
