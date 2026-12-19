@@ -9,7 +9,7 @@ permissions:
   actions: read
 concurrency:
   group: stock-upload
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' && github.event.before == 'ee6765c8017f9d6e8d052234b92f26b519181402' && github.event.head_commit.message == 'Switch 521 transfers to parallel recovery from saved receipts' }}
 env:
   SOURCE: '50388761659'
   TARGET: configured
@@ -313,7 +313,7 @@ env:
 
 jobs:
   prepare:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Accelerate resumable stock recovery 50388761659'
+    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'ee6765c8017f9d6e8d052234b92f26b519181402' && github.event.head_commit.message == 'Switch 521 transfers to parallel recovery from saved receipts')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
