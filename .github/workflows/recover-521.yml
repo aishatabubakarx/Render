@@ -9,7 +9,7 @@ permissions:
   actions: read
 concurrency:
   group: stock-upload
-  cancel-in-progress: ${{ github.event_name == 'push' && github.event.before == 'ee6765c8017f9d6e8d052234b92f26b519181402' && github.event.head_commit.message == 'Switch 521 transfers to parallel recovery from saved receipts' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.event.before == 'c1002f30ddd082395a3403a8718f21a50b190fc8' && github.event.head_commit.message == 'Raise 521 parallel uploads to 20 and resume from receipts' }}
 env:
   SOURCE: '50388761659'
   TARGET: configured
@@ -137,7 +137,7 @@ env:
 
     def pipeline(site,creds,book,repo,media,available,needed,deadline,missing):
         # One coordinator owns receipt updates. Connections belong to one thread each.
-        cap={'adobe':4,'shutterstock':3,'pond5':3}[site]
+        cap={'adobe':8,'shutterstock':6,'pond5':6}[site]
         jobs=[]
         for key,files in media.items():
             todo=[n for n in files if n in needed]
@@ -151,7 +151,7 @@ env:
             with session(site,creds,book):pass
         local=threading.local()
         stacks=queue.Queue()
-        throttled=threading.Event()
+        last_backoff=[float('-inf')]
         def connect():
             if not hasattr(local,'stack'):
                 local.stack=ExitStack()
@@ -188,7 +188,7 @@ env:
                     print('Connection or transfer issue',path.name,type(err).__name__,flush=True)
                     if sent>=size:previous=True
                     if isinstance(err,ValueError):raise
-                    if isinstance(err,(ftplib.error_temp,ftplib.error_perm)) or delay==4:throttled.set()
+                    if isinstance(err,(ftplib.error_temp,ftplib.error_perm)) or delay==4:last_backoff[0]=time.monotonic()
             return 'sending' if previous else 'retry'
         def stage(key,files,todo):
             folder=Path(tempfile.mkdtemp(dir=root))
@@ -236,7 +236,7 @@ env:
                             ready.extend((key,folder/n) for n in todo)
                         start=[]
                         if time.monotonic()<deadline:
-                            limit=1 if throttled.is_set() else cap
+                            limit=min(cap,1+int(max(0,time.monotonic()-last_backoff[0])//60)) if last_backoff[0]>0 else cap
                             while ready and len(active)+len(start)<limit:
                                 key,path=ready.pop(0)
                                 prev=book.state.get(path.name)=='sending'
@@ -313,7 +313,7 @@ env:
 
 jobs:
   prepare:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'ee6765c8017f9d6e8d052234b92f26b519181402' && github.event.head_commit.message == 'Switch 521 transfers to parallel recovery from saved receipts')
+    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'c1002f30ddd082395a3403a8718f21a50b190fc8' && github.event.head_commit.message == 'Raise 521 parallel uploads to 20 and resume from receipts')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
