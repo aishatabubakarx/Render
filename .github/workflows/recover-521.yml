@@ -1,6 +1,9 @@
 name: Recover 521 stock uploads
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-521.yml']
 permissions:
   contents: write
   actions: read
@@ -48,13 +51,14 @@ env:
     def index(repo,rid):
         endpoint=f'repos/{repo}/actions/runs/{rid}/artifacts?per_page=100'
         pages=json.loads(retry(lambda:run('gh','api','--paginate','--slurp',endpoint,timeout=300)))
-        return {a['name']:a['id'] for p in pages for a in p['artifacts'] if not a['expired'] and a['size_in_bytes']>0}
-    def unpack(archive,folder,want):
+        return {a['name']:(a['id'],a['size_in_bytes']) for p in pages for a in p['artifacts'] if not a['expired'] and a['size_in_bytes']>0}
+    def unpack(archive,folder,want,todo):
         with zipfile.ZipFile(archive) as z:
             entries=[e for e in z.infolist() if not e.is_dir()]
             if sorted(e.filename for e in entries)!=sorted(want):raise ValueError('Unexpected or missing files in artifact')
             if sum(e.file_size for e in entries)>shutil.disk_usage(folder).free-500000000:raise OSError('Insufficient free space')
             for e in entries:
+                if e.filename not in todo:continue
                 if e.file_size<100:raise ValueError('Empty media')
                 with z.open(e) as src, (folder/e.filename).open('wb') as dst:shutil.copyfileobj(src,dst,1024*1024)
                 with (folder/e.filename).open('rb') as f:
@@ -62,11 +66,11 @@ env:
                     if e.filename.endswith('.jpg'):
                         if not header.startswith(b'\xff\xd8\xff'):raise ValueError('Invalid JPEG')
                     elif header[4:8] not in (b'ftyp',b'moov',b'wide',b'mdat'):raise ValueError('Invalid MOV')
-    def fetch(repo,aid,folder,want):
+    def fetch(repo,aid,folder,want,todo):
         archive=folder/'source.zip'
         with archive.open('wb') as out:
             sp.run(['gh','api',f'repos/{repo}/actions/artifacts/{aid}/zip'],stdout=out,timeout=1600,check=True)
-        unpack(archive,folder,want)
+        unpack(archive,folder,want,todo)
         archive.unlink()
     class Book:
         def __init__(self,site,rid):
@@ -115,7 +119,9 @@ env:
                     t.set_keepalive(30)
                     with paramiko.SFTPClient.from_transport(t) as s:
                         s.get_channel().settimeout(150)
-                        yield lambda path,cb:s.put(str(path),path.name,callback=lambda n,total:cb(n),confirm=True)
+                        def put(path,cb):
+                            s.put(str(path),path.name,callback=lambda n,total:cb(n),confirm=True)
+                        yield put,lambda name:s.stat(name).st_size
         else:
             with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=150) as ftp:
                 ftp.connect(host,21)
@@ -123,27 +129,141 @@ env:
                 ftp.prot_p()
                 def send(path,cb):
                     with path.open('rb') as f:ftp.storbinary('STOR '+path.name,f,262144,callback=lambda block:cb(f.tell()))
-                yield send
-    class Uncertain(Exception):pass
-    def transfer(path,site,creds,book):
-        name=path.name
-        size=path.stat().st_size
-        for delay in (0,10,40):
-            time.sleep(delay)
+                ftp.voidcmd('TYPE I')
+                yield send,ftp.size
+    import threading, queue
+    from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+    from contextlib import ExitStack
+
+    def pipeline(site,creds,book,repo,media,available,needed,deadline,missing):
+        # One coordinator owns receipt updates. Connections belong to one thread each.
+        cap={'adobe':4,'shutterstock':3,'pond5':3}[site]
+        jobs=[]
+        for key,files in media.items():
+            todo=[n for n in files if n in needed]
+            if not todo:continue
+            if key not in available:
+                missing.append(key)
+                continue
+            jobs.append((key,files,todo))
+        if not jobs:return
+        if site=='adobe' and not (env('ADOBE_SFTP_FINGERPRINT') or book.data.get('host_key')):
+            with session(site,creds,book):pass
+        local=threading.local()
+        stacks=queue.Queue()
+        throttled=threading.Event()
+        def connect():
+            if not hasattr(local,'stack'):
+                local.stack=ExitStack()
+                stacks.put(local.stack)
+            if not getattr(local,'link',None):
+                local.link=local.stack.enter_context(session(site,creds,book))
+            return local.link
+        def close():
+            local.link=None
+            try:local.stack.close()
+            except Exception:pass
+        def send(path,previous):
+            size=path.stat().st_size
             sent=0
             def progress(n):
                 nonlocal sent
                 sent=n
-            try:
-                with session(site,creds,book) as put:
+            for delay in (0,4,14):
+                if delay:time.sleep(delay)
+                if time.monotonic()>=deadline:return 'sending' if previous else 'retry'
+                try:
+                    put,remote=connect()
+                    if previous:
+                        # Never blindly resend a file the site may have already ingested.
+                        seen=remote(path.name)
+                        if seen==size:return 'done'
+                        if seen is None or seen<0 or seen>size:return 'sending'
+                        previous=False
+                    sent=0
                     put(path,progress)
-                    sent=size
-            except (ValueError,ftplib.error_perm):raise
-            except Exception as err:
-                if sent>=size:raise Uncertain(name) from err
-                if delay==40:raise
-                print('Retrying',name,type(err).__name__,flush=True)
-            else:return
+                    return 'done'
+                except Exception as err:
+                    close()
+                    print('Connection or transfer issue',path.name,type(err).__name__,flush=True)
+                    if sent>=size:previous=True
+                    if isinstance(err,ValueError):raise
+                    if isinstance(err,(ftplib.error_temp,ftplib.error_perm)) or delay==4:throttled.set()
+            return 'sending' if previous else 'retry'
+        def stage(key,files,todo):
+            folder=Path(tempfile.mkdtemp(dir=root))
+            try:
+                def download():
+                    if time.monotonic()>=deadline:raise TimeoutError()
+                    fetch(repo,available[key][0],folder,files,todo)
+                retry(download)
+                return folder
+            except Exception:
+                shutil.rmtree(folder,ignore_errors=True)
+                raise
+        active={}
+        batches={}
+        ready=[]
+        downloads={}
+        cursor=0
+        def checkpoint(changes):
+            if changes:
+                book.state.update(changes)
+                book.save()
+        with tempfile.TemporaryDirectory() as root:
+            budget=shutil.disk_usage(root).free-1024**3
+            try:
+                with ThreadPoolExecutor(max_workers=2) as fetchers, ThreadPoolExecutor(max_workers=cap) as senders:
+                    while True:
+                        changes={}
+                        for job in list(active):
+                            if not job.done():continue
+                            key,path=active.pop(job)
+                            state=job.result()
+                            changes[path.name]=state
+                            print(site,state,path.name,flush=True)
+                            path.unlink()
+                            batches[key][1]-=1
+                            if not batches[key][1]:del batches[key]
+                        for job in list(downloads):
+                            if not job.done():continue
+                            key,todo=downloads.pop(job)
+                            try:folder=job.result()
+                            except Exception as err:
+                                print('Download deferred',key,type(err).__name__,flush=True)
+                                del batches[key]
+                                continue
+                            ready.extend((key,folder/n) for n in todo)
+                        start=[]
+                        if time.monotonic()<deadline:
+                            limit=1 if throttled.is_set() else cap
+                            while ready and len(active)+len(start)<limit:
+                                key,path=ready.pop(0)
+                                prev=book.state.get(path.name)=='sending'
+                                start.append((key,path,prev))
+                                if not prev:changes[path.name]='sending'
+                            # Reserve space for both the zip and extracted files before prefetch.
+                            while cursor<len(jobs) and len(downloads)<2 and len(batches)<limit+2:
+                                key,files,todo=jobs[cursor]
+                                reserve=available[key][1]*2+128*1024**2
+                                if batches and (sum(v[0] for v in batches.values())+reserve>budget or shutil.disk_usage(root).free<reserve+1024**3):break
+                                if reserve>budget and not batches:
+                                    print('Insufficient storage for',key,flush=True)
+                                    cursor+=1
+                                    continue
+                                batches[key]=[reserve,len(todo)]
+                                downloads[fetchers.submit(stage,key,files,todo)]=(key,todo)
+                                cursor+=1
+                        checkpoint(changes)
+                        for key,path,prev in start:
+                            active[senders.submit(send,path,prev)]=(key,path)
+                        pending=list(active)+list(downloads)
+                        if not pending:break
+                        wait(pending,return_when=FIRST_COMPLETED)
+            finally:
+                while not stacks.empty():
+                    try:stacks.get().close()
+                    except Exception:pass
     def summary(msg):
         print(msg,flush=True)
         with open(E['GITHUB_STEP_SUMMARY'],'a') as f:print(msg+'\n',file=f)
@@ -178,38 +298,14 @@ env:
         deadline=time.monotonic()+4*3600
         missing=[]
         try:
-            for artifact,files in media.items():
-                todo=[n for n in files if n in outstanding() and book.state.get(n)!='sending']
-                if not todo:continue
-                if artifact not in available:
-                    missing.append(artifact)
-                    continue
-                if time.monotonic()>deadline:break
-                with tempfile.TemporaryDirectory() as d:
-                    folder=Path(d)
-                    retry(lambda:fetch(repo,available[artifact],folder,files))
-                    for name in todo:
-                        if time.monotonic()>deadline:break
-                        book.state[name]='sending'
-                        book.save()
-                        try:transfer(folder/name,site,creds,book)
-                        except Uncertain:
-                            print('Review remote receipt for',name,flush=True)
-                            continue
-                        except Exception:
-                            book.state[name]='retry'
-                            book.save()
-                            raise
-                        book.state[name]='done'
-                        book.save()
-                        print(site,'confirmed',name,flush=True)
+            pipeline(site,creds,book,repo,media,available,outstanding(),deadline,missing)
         finally:
             pending=outstanding()
             summary(f'### {site} · render {rid}\n\n{len(names)-len(pending)} of {len(names)} recorded. {len(pending)} outstanding.')
             uncertain=sorted(n for n in pending if book.state.get(n)=='sending')
             if uncertain:summary('Check on the site before retrying: '+', '.join(uncertain))
             if missing:summary('Missing or expired groups: '+', '.join(missing))
-        if pending and (env('LAST')=='yes' or not (pending-set(uncertain)-{n for a in missing for n in media[a]})):
+        if pending and (env('LAST')=='yes' or not (pending-{n for a in missing for n in media[a]})):
             raise RuntimeError('Outstanding transfers. See summary.')
         if pending:
             with open(E['GITHUB_OUTPUT'],'a') as f:print('more=yes',file=f)
@@ -217,6 +313,7 @@ env:
 
 jobs:
   prepare:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Accelerate resumable stock recovery 50388761659'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -581,3 +678,4 @@ jobs:
           POND5_PASS: ${{ secrets.POND5_PASS }}
           POND5_HOST: ${{ secrets.POND5_HOST }}
         run: python3 -u -c "$WORKER"
+
