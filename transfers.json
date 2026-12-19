@@ -649,11 +649,12 @@
   "503_amber-orange-light.mov": "sending",
   "504_yellow-gold-honeycomb.mov": "sending",
   "505_deep-purple-concentric.mov": "sending",
-  "506_brown-soft-glow.mov": "sending",
+  "506_brown-soft-glow.mov": "done",
   "507_yellow-diagonal.mov": "sending",
   "508_beige-horizontal.mov": "sending",
   "509_peach-light-rays.mov": "sending",
   "510_teal-soft-glow.mov": "sending",
+  "511_dark-red-light-rays.mov": "sending",
   "515_blue-soap-bubbles-and.jpg": "done"
  },
  "host_key": "SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc"
