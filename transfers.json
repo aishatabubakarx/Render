@@ -654,14 +654,15 @@
   "508_beige-horizontal.mov": "done",
   "509_peach-light-rays.mov": "done",
   "510_teal-soft-glow.mov": "sending",
-  "511_dark-red-light-rays.mov": "sending",
+  "511_dark-red-light-rays.mov": "done",
   "512_pink-spotlight-beams.mov": "sending",
   "513_plum-light-rays.mov": "sending",
   "514_mint-concentric-rings.mov": "sending",
   "515_blue-soap-bubbles-and.jpg": "done",
   "515_blue-soap-bubbles-and.mov": "sending",
   "516_deep-blue-light-rays.mov": "sending",
-  "517_pale-green-light-rays.mov": "sending"
+  "517_pale-green-light-rays.mov": "sending",
+  "521_purple-audio-spectrum.mov": "sending"
  },
  "host_key": "SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc"
 }
