@@ -1,0 +1,583 @@
+name: Recover 521 stock uploads
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stock-upload
+  cancel-in-progress: false
+env:
+  SOURCE: '50388761659'
+  TARGET: configured
+  MEDIA: both
+  MODE: upload
+  WORKER: |
+    import os, json, subprocess as sp, re, time, ssl, ftplib, hashlib, base64, tempfile, zipfile, shutil
+    from pathlib import Path
+    from contextlib import contextmanager
+    E=os.environ
+    def env(k): return E.get(k,'').strip()
+    def run(*args,timeout=150):
+        return sp.check_output(args,text=True,timeout=timeout).strip()
+    def retry(fn):
+        for delay in [0,8,25]:
+            time.sleep(delay)
+            try: return fn()
+            except (OSError,sp.SubprocessError,ftplib.Error,EOFError):
+                if delay==25: raise
+    def manifest(data,media):
+        groups=[[i] for i in range(1,62)]+[list(range(i,min(i+3,522))) for i in range(62,522,3)]
+        by={c['id']:c for c in data['clips']}
+        result={}
+        for typ,ext,count in [('images','jpg',145),('clips','mov',521)]:
+            if media not in ('both',typ): continue
+            names=set()
+            for j,group in enumerate(groups):
+                files=[]
+                for i in group:
+                    if typ=='images' and 'still' not in by[i]:continue
+                    name=f"{i:03d}_{by[i]['slug']}.{ext}"
+                    if not re.fullmatch(r'[a-zA-Z0-9_-]+\.(jpg|mov)',name):raise ValueError(name)
+                    files.append(name)
+                    names.add(name)
+                if files:result[f'{typ}-{j%60}-{j//60}']=files
+            if len(names)!=count:raise ValueError('Unexpected catalog size')
+        if not result:raise ValueError('No selected media')
+        return result
+    def index(repo,rid):
+        endpoint=f'repos/{repo}/actions/runs/{rid}/artifacts?per_page=100'
+        pages=json.loads(retry(lambda:run('gh','api','--paginate','--slurp',endpoint,timeout=300)))
+        return {a['name']:a['id'] for p in pages for a in p['artifacts'] if not a['expired'] and a['size_in_bytes']>0}
+    def unpack(archive,folder,want):
+        with zipfile.ZipFile(archive) as z:
+            entries=[e for e in z.infolist() if not e.is_dir()]
+            if sorted(e.filename for e in entries)!=sorted(want):raise ValueError('Unexpected or missing files in artifact')
+            if sum(e.file_size for e in entries)>shutil.disk_usage(folder).free-500000000:raise OSError('Insufficient free space')
+            for e in entries:
+                if e.file_size<100:raise ValueError('Empty media')
+                with z.open(e) as src, (folder/e.filename).open('wb') as dst:shutil.copyfileobj(src,dst,1024*1024)
+                with (folder/e.filename).open('rb') as f:
+                    header=f.read(16)
+                    if e.filename.endswith('.jpg'):
+                        if not header.startswith(b'\xff\xd8\xff'):raise ValueError('Invalid JPEG')
+                    elif header[4:8] not in (b'ftyp',b'moov',b'wide',b'mdat'):raise ValueError('Invalid MOV')
+    def fetch(repo,aid,folder,want):
+        archive=folder/'source.zip'
+        with archive.open('wb') as out:
+            sp.run(['gh','api',f'repos/{repo}/actions/artifacts/{aid}/zip'],stdout=out,timeout=1600,check=True)
+        unpack(archive,folder,want)
+        archive.unlink()
+    class Book:
+        def __init__(self,site,rid):
+            self.branch='receipts-521-'+site
+            self.file=Path('transfers.json')
+            self.rid=rid
+            def git(*args):return run('git',*args)
+            self.git=git
+            git('config','user.name','github-actions[bot]')
+            git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+            ref='refs/heads/'+self.branch
+            if retry(lambda:git('ls-remote','origin',ref)):
+                retry(lambda:git('fetch','--depth=1','origin',ref))
+                git('switch','--detach','FETCH_HEAD')
+                self.data=json.loads(self.file.read_text())
+            else:
+                git('switch','--orphan',self.branch)
+                self.data={}
+            self.state=self.data.setdefault(rid,{})
+        def save(self):
+            self.file.write_text(json.dumps(self.data,sort_keys=True,indent=1)+'\n')
+            self.git('add','-f',str(self.file))
+            if self.git('diff','--cached','--name-only'):
+                self.git('commit','-q','-m','Record stock transfers '+self.rid)
+                retry(lambda:self.git('push','-q','origin','HEAD:refs/heads/'+self.branch))
+    def credentials(site):
+        prefix={'adobe':'ADOBE_SFTP','shutterstock':'SHUTTERSTOCK','pond5':'POND5'}[site]
+        host=env(prefix+'_HOST') or {'shutterstock':'ftps.shutterstock.com','pond5':'ftp.pond5.com'}.get(site,'')
+        return re.sub('^(sftp|ftps|ftp)://','',host).strip('/'),env(prefix+'_USER'),env(prefix+'_PASS')
+    @contextmanager
+    def session(site,creds,book):
+        host,user,pw=creds
+        if site=='adobe':
+            import paramiko,socket
+            with socket.create_connection((host,22),timeout=60) as sock:
+                with paramiko.Transport(sock) as t:
+                    t.start_client(timeout=60)
+                    key=t.get_remote_server_key()
+                    fingerprint='SHA256:'+base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip('=')
+                    pinned=env('ADOBE_SFTP_FINGERPRINT') or book.data.get('host_key')
+                    if pinned and pinned!=fingerprint:raise ValueError('Adobe host key changed')
+                    if not pinned:
+                        book.data['host_key']=fingerprint
+                        book.save()
+                    t.auth_password(user,pw)
+                    t.set_keepalive(30)
+                    with paramiko.SFTPClient.from_transport(t) as s:
+                        s.get_channel().settimeout(150)
+                        yield lambda path,cb:s.put(str(path),path.name,callback=lambda n,total:cb(n),confirm=True)
+        else:
+            with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=150) as ftp:
+                ftp.connect(host,21)
+                ftp.login(user,pw)
+                ftp.prot_p()
+                def send(path,cb):
+                    with path.open('rb') as f:ftp.storbinary('STOR '+path.name,f,262144,callback=lambda block:cb(f.tell()))
+                yield send
+    class Uncertain(Exception):pass
+    def transfer(path,site,creds,book):
+        name=path.name
+        size=path.stat().st_size
+        for delay in (0,10,40):
+            time.sleep(delay)
+            sent=0
+            def progress(n):
+                nonlocal sent
+                sent=n
+            try:
+                with session(site,creds,book) as put:
+                    put(path,progress)
+                    sent=size
+            except (ValueError,ftplib.error_perm):raise
+            except Exception as err:
+                if sent>=size:raise Uncertain(name) from err
+                if delay==40:raise
+                print('Retrying',name,type(err).__name__,flush=True)
+            else:return
+    def summary(msg):
+        print(msg,flush=True)
+        with open(E['GITHUB_STEP_SUMMARY'],'a') as f:print(msg+'\n',file=f)
+    def main():
+        rid,repo,site=env('SOURCE'),env('GITHUB_REPOSITORY'),env('SITE')
+        if not re.fullmatch('[1-9][0-9]{0,19}',rid):raise ValueError('Enter only the numeric ID after /runs/ in the render URL')
+        info=json.loads(run('gh','api',f'repos/{repo}/actions/runs/{rid}'))
+        if info['name']!='Render stock clips and images' or info['status']!='completed' or info['event']!='workflow_dispatch' or info['head_repository']['full_name']!=repo:
+            raise ValueError('Select the completed 521 render in this repository')
+        media=manifest(json.loads(Path('catalog.json').read_text()),env('MEDIA'))
+        legacy=Path('.'+site+'_uploaded')
+        done={f.name[:-5] for f in legacy.glob('*.done')}
+        if (legacy/'seed.txt').exists():done.update((legacy/'seed.txt').read_text().splitlines())
+        if env('MODE')=='check':
+            found=index(repo,rid)
+            missing=sorted(set(media)-found.keys())
+            summary(f'{len(media)-len(missing)} of {len(media)} expected artifact groups available. Expected files: {sum(map(len,media.values()))}.')
+            if missing:raise RuntimeError('Missing or expired: '+str(missing))
+            return
+        creds=credentials(site)
+        if not all(creds):
+            summary(site+' skipped because credentials are incomplete.')
+            if env('TARGET')!= 'configured' or any(creds[1:]):raise RuntimeError('Missing credentials')
+            return
+        book=Book(site,rid)
+        names={n for files in media.values() for n in files}
+        def outstanding():return names-done-{k for k,v in book.state.items() if v=='done'}
+        if not outstanding():
+            summary(site+' already complete.')
+            return
+        available=index(repo,rid)
+        deadline=time.monotonic()+4*3600
+        missing=[]
+        try:
+            for artifact,files in media.items():
+                todo=[n for n in files if n in outstanding() and book.state.get(n)!='sending']
+                if not todo:continue
+                if artifact not in available:
+                    missing.append(artifact)
+                    continue
+                if time.monotonic()>deadline:break
+                with tempfile.TemporaryDirectory() as d:
+                    folder=Path(d)
+                    retry(lambda:fetch(repo,available[artifact],folder,files))
+                    for name in todo:
+                        if time.monotonic()>deadline:break
+                        book.state[name]='sending'
+                        book.save()
+                        try:transfer(folder/name,site,creds,book)
+                        except Uncertain:
+                            print('Review remote receipt for',name,flush=True)
+                            continue
+                        except Exception:
+                            book.state[name]='retry'
+                            book.save()
+                            raise
+                        book.state[name]='done'
+                        book.save()
+                        print(site,'confirmed',name,flush=True)
+        finally:
+            pending=outstanding()
+            summary(f'### {site} · render {rid}\n\n{len(names)-len(pending)} of {len(names)} recorded. {len(pending)} outstanding.')
+            uncertain=sorted(n for n in pending if book.state.get(n)=='sending')
+            if uncertain:summary('Check on the site before retrying: '+', '.join(uncertain))
+            if missing:summary('Missing or expired groups: '+', '.join(missing))
+        if pending and (env('LAST')=='yes' or not (pending-set(uncertain)-{n for a in missing for n in media[a]})):
+            raise RuntimeError('Outstanding transfers. See summary.')
+        if pending:
+            with open(E['GITHUB_OUTPUT'],'a') as f:print('more=yes',file=f)
+    if __name__=='__main__':main()
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check for configured accounts
+        env:
+          A: ${{ secrets.ADOBE_SFTP_USER != '' && secrets.ADOBE_SFTP_PASS != '' && secrets.ADOBE_SFTP_HOST != '' }}
+          S: ${{ secrets.SHUTTERSTOCK_USER != '' && secrets.SHUTTERSTOCK_PASS != '' }}
+          P: ${{ secrets.POND5_USER != '' && secrets.POND5_PASS != '' }}
+        run: |
+          echo "Configured accounts · Adobe $A · Shutterstock $S · Pond5 $P" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$A$S$P" == falsefalsefalse ]]; then echo "::error::No complete stock credentials"; exit 1; fi
+  adobe1:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 1
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'no'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  adobe2:
+    needs: adobe1
+    if: needs.adobe1.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 2
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'no'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  adobe3:
+    needs: adobe2
+    if: needs.adobe2.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 3
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'no'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  adobe4:
+    needs: adobe3
+    if: needs.adobe3.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 4
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'no'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  adobe5:
+    needs: adobe4
+    if: needs.adobe4.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 5
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'no'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  adobe6:
+    needs: adobe5
+    if: needs.adobe5.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --disable-pip-version-check "paramiko>=3.5,<5"
+      - name: Transfer adobe · pass 6
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: adobe
+          LAST: 'yes'
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: python3 -u -c "$WORKER"
+  shutterstock1:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 1
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'no'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  shutterstock2:
+    needs: shutterstock1
+    if: needs.shutterstock1.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 2
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'no'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  shutterstock3:
+    needs: shutterstock2
+    if: needs.shutterstock2.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 3
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'no'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  shutterstock4:
+    needs: shutterstock3
+    if: needs.shutterstock3.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 4
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'no'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  shutterstock5:
+    needs: shutterstock4
+    if: needs.shutterstock4.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 5
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'no'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  shutterstock6:
+    needs: shutterstock5
+    if: needs.shutterstock5.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer shutterstock · pass 6
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: shutterstock
+          LAST: 'yes'
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond51:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 1
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'no'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond52:
+    needs: pond51
+    if: needs.pond51.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 2
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'no'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond53:
+    needs: pond52
+    if: needs.pond52.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 3
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'no'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond54:
+    needs: pond53
+    if: needs.pond53.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 4
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'no'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond55:
+    needs: pond54
+    if: needs.pond54.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 5
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'no'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
+  pond56:
+    needs: pond55
+    if: needs.pond55.outputs.more == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      more: ${{ steps.send.outputs.more }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transfer pond5 · pass 6
+        id: send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: pond5
+          LAST: 'yes'
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python3 -u -c "$WORKER"
