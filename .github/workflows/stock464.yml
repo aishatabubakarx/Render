@@ -1,0 +1,71 @@
+name: Render and upload 464 stock assets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stock464.yml']
+  workflow_dispatch:
+    inputs:
+      pass:
+        type: string
+        default: '1'
+        description: Resume pass
+concurrency:
+  group: stock464
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  stock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        lane: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: batch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg inkscape librsvg2-2 libgdk-pixbuf-2.0-0
+          python -m pip install playwright==1.56.0 'pillow>=11,<13' 'paramiko>=3.5,<5'
+          python -m playwright install --with-deps chromium
+      - name: Render 4K and upload remaining files
+        working-directory: batch
+        env:
+          LANE: ${{ matrix.lane }}
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: python -u worker.py
+  resume:
+    needs: stock
+    if: always() && !cancelled() && needs.stock.result != 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resume from receipts after timeout or transfer error
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PASS: ${{ inputs.pass || '1' }}
+        run: |
+          [[ "$PASS" =~ ^[1-9][0-9]?$ ]] || exit 1
+          if (( PASS >= 6 )); then echo 'Check unresolved transfers before retrying'; exit 1; fi
+          sleep 60
+          gh workflow run stock464.yml --repo "$GITHUB_REPOSITORY" --ref main -f pass=$((PASS+1))
