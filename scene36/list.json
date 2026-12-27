@@ -97,14 +97,6 @@
  },
  {
   "n": 12,
-  "i": 0,
-  "name": "Algebra depth flight",
-  "sec": 10,
-  "file": "GL331_013.mov",
-  "vertical": false
- },
- {
-  "n": 12,
   "i": 1,
   "name": "Geometry rise",
   "sec": 10,
@@ -257,14 +249,6 @@
  },
  {
   "n": 13,
-  "i": 0,
-  "name": "Lagoon noon",
-  "sec": 10,
-  "file": "GL331_033.mov",
-  "vertical": false
- },
- {
-  "n": 13,
   "i": 1,
   "name": "Palm corners",
   "sec": 10,
@@ -413,14 +397,6 @@
   "name": "Island party",
   "sec": 10,
   "file": "GL331_052.mov",
-  "vertical": false
- },
- {
-  "n": 14,
-  "i": 0,
-  "name": "Gold bead curtain",
-  "sec": 20,
-  "file": "GL331_053.mov",
   "vertical": false
  },
  {
@@ -657,14 +633,6 @@
  },
  {
   "n": 15,
-  "i": 0,
-  "name": "Side Jet",
-  "sec": 10,
-  "file": "GL331_083.mov",
-  "vertical": false
- },
- {
-  "n": 15,
   "i": 1,
   "name": "Rising Columns",
   "sec": 10,
@@ -734,14 +702,6 @@
   "sec": 10,
   "file": "GL331_092.mov",
   "vertical": false
- },
- {
-  "n": 16,
-  "i": 0,
-  "name": "Orbit Dive",
-  "sec": 30,
-  "file": "GL331_093.mov",
-  "vertical": true
  },
  {
   "n": 16,
@@ -821,14 +781,6 @@
   "name": "Crystal frost",
   "sec": 15,
   "file": "GL331_103.mov",
-  "vertical": false
- },
- {
-  "n": 18,
-  "i": 0,
-  "name": "Emerald Spotlights",
-  "sec": 30,
-  "file": "GL331_104.mov",
   "vertical": false
  },
  {
@@ -985,14 +937,6 @@
  },
  {
   "n": 19,
-  "i": 0,
-  "name": "Question Marks",
-  "sec": 20,
-  "file": "GL331_124.mov",
-  "vertical": false
- },
- {
-  "n": 19,
   "i": 1,
   "name": "Alert Marks",
   "sec": 20,
@@ -1061,14 +1005,6 @@
   "name": "Alphabet Pop",
   "sec": 20,
   "file": "GL331_133.mov",
-  "vertical": false
- },
- {
-  "n": 20,
-  "i": 0,
-  "name": "Golden snowflake corners",
-  "sec": 20,
-  "file": "GL331_134.mov",
   "vertical": false
  },
  {
@@ -1385,14 +1321,6 @@
  },
  {
   "n": 21,
-  "i": 0,
-  "name": "White diamond dust frame",
-  "sec": 20,
-  "file": "GL331_174.mov",
-  "vertical": false
- },
- {
-  "n": 21,
   "i": 1,
   "name": "Twin gold comets",
   "sec": 20,
@@ -1545,14 +1473,6 @@
  },
  {
   "n": 22,
-  "i": 0,
-  "name": "New Year 2027 tube swap",
-  "sec": 20,
-  "file": "GL331_194.mov",
-  "vertical": false
- },
- {
-  "n": 22,
   "i": 1,
   "name": "Fresh coffee pour",
   "sec": 20,
@@ -1622,14 +1542,6 @@
   "sec": 20,
   "file": "GL331_203.mov",
   "vertical": false
- },
- {
-  "n": 23,
-  "i": 0,
-  "name": "Rose Glitter",
-  "sec": 30,
-  "file": "GL331_204.mov",
-  "vertical": true
  },
  {
   "n": 23,
@@ -1785,14 +1697,6 @@
  },
  {
   "n": 24,
-  "i": 0,
-  "name": "Save to Collection",
-  "sec": 6,
-  "file": "GL331_224.mov",
-  "vertical": false
- },
- {
-  "n": 24,
   "i": 1,
   "name": "Live Now",
   "sec": 6,
@@ -1861,14 +1765,6 @@
   "name": "10K Milestone",
   "sec": 6,
   "file": "GL331_233.mov",
-  "vertical": false
- },
- {
-  "n": 25,
-  "i": 0,
-  "name": "Gold and ice twinkle",
-  "sec": 10,
-  "file": "GL331_234.mov",
   "vertical": false
  },
  {
@@ -1945,14 +1841,6 @@
  },
  {
   "n": 26,
-  "i": 0,
-  "name": "Ring of Fire",
-  "sec": 18,
-  "file": "GL331_244.mov",
-  "vertical": false
- },
- {
-  "n": 26,
   "i": 1,
   "name": "Deep ocean",
   "sec": 18,
@@ -2018,17 +1906,9 @@
  {
   "n": 26,
   "i": 9,
-  "name": "Earth’s water",
+  "name": "Earth\u2019s water",
   "sec": 18,
   "file": "GL331_253.mov",
-  "vertical": false
- },
- {
-  "n": 27,
-  "i": 0,
-  "name": "Gold edge runners",
-  "sec": 10,
-  "file": "GL331_254.mov",
   "vertical": false
  },
  {
@@ -2105,14 +1985,6 @@
  },
  {
   "n": 28,
-  "i": 0,
-  "name": "Diamond rain",
-  "sec": 15,
-  "file": "GL331_264.mov",
-  "vertical": false
- },
- {
-  "n": 28,
   "i": 1,
   "name": "Ruby cascade",
   "sec": 15,
@@ -2181,14 +2053,6 @@
   "name": "Crystal tunnel",
   "sec": 15,
   "file": "GL331_273.mov",
-  "vertical": false
- },
- {
-  "n": 29,
-  "i": 0,
-  "name": "Bees",
-  "sec": 10,
-  "file": "GL331_274.mov",
   "vertical": false
  },
  {
@@ -2265,26 +2129,10 @@
  },
  {
   "n": 30,
-  "i": 0,
-  "name": "Midnight fireworks",
-  "sec": 15,
-  "file": "GL331_284.mov",
-  "vertical": false
- },
- {
-  "n": 30,
   "i": 1,
   "name": "Northern lights",
   "sec": 15,
   "file": "GL331_285.mov",
-  "vertical": false
- },
- {
-  "n": 31,
-  "i": 0,
-  "name": "Ink Dancer",
-  "sec": 20,
-  "file": "GL331_286.mov",
   "vertical": false
  },
  {
@@ -2301,14 +2149,6 @@
   "name": "Crane Dance",
   "sec": 20,
   "file": "GL331_288.mov",
-  "vertical": false
- },
- {
-  "n": 32,
-  "i": 0,
-  "name": "Fortune Dragon",
-  "sec": 20,
-  "file": "GL331_289.mov",
   "vertical": false
  },
  {
@@ -2381,14 +2221,6 @@
   "name": "Golden Ram",
   "sec": 20,
   "file": "GL331_298.mov",
-  "vertical": false
- },
- {
-  "n": 33,
-  "i": 0,
-  "name": "Beating Heart",
-  "sec": 20,
-  "file": "GL331_299.mov",
   "vertical": false
  },
  {
@@ -2545,14 +2377,6 @@
  },
  {
   "n": 34,
-  "i": 0,
-  "name": "Golden Threshold",
-  "sec": 20,
-  "file": "GL331_319.mov",
-  "vertical": false
- },
- {
-  "n": 34,
   "i": 1,
   "name": "Rose Gold Silk",
   "sec": 20,
@@ -2625,14 +2449,6 @@
  },
  {
   "n": 35,
-  "i": 0,
-  "name": "The dust river",
-  "sec": 24,
-  "file": "GL331_329.mov",
-  "vertical": false
- },
- {
-  "n": 35,
   "i": 1,
   "name": "Ring of Fire",
   "sec": 24,
@@ -2645,6 +2461,14 @@
   "name": "The shrinking ice",
   "sec": 24,
   "file": "GL331_331.mov",
+  "vertical": false
+ },
+ {
+  "n": 30,
+  "i": 2,
+  "name": "Crystal frost with Let It Snow",
+  "sec": 15,
+  "file": "GL331_332.mov",
   "vertical": false
  }
 ]
