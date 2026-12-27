@@ -98,10 +98,10 @@ def deliver(book,site,p):
             if sent[0]<size and started:book.data[key]='retry'
             print(site,p.name,type(err).__name__,flush=True)
 
-groups=[[1]]
+groups=[[1, 21], [2, 22], [3, 23], [4, 24], [5, 25], [6, 26], [7, 27], [8, 28], [9, 29], [10, 30], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20]]
 def main():
     entries=json.loads(Path('list.json').read_text())
-    assert len(entries)==1 and 0<=lane<len(groups)
+    assert len(entries)==30 and 0<=lane<len(groups)
     assert sorted(sum(groups,[]))==list(range(1,len(entries)+1))
     assert all(re.fullmatch(r'GL331_[0-9]{3}_V\.mov',c['file']) and c['vertical'] and ((c['n']==36 and c['i']==0) or (c['n']==37 and 1<=c['i']<=29)) and 5<=c['sec']<=60 for i,c in enumerate(entries,1))
     assert all(all(credentials(s)) for s in sites),'Missing upload credentials'

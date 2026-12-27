@@ -1,8 +1,5 @@
-name: GL331 - Revised 309 clips - 4K ProRes to Adobe, Shutterstock and Pond5
+name: GL331 - Resume 339 clips - 4K ProRes to Adobe, Shutterstock and Pond5
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/gl331.yml']
   workflow_dispatch:
     inputs:
       pass:
@@ -56,7 +53,15 @@ jobs:
           POND5_HOST: ${{ secrets.POND5_HOST }}
         run: |
           cp -R scenes/src ./src
-          python -u worker.py
+          # A dispatch can supersede the waiting portrait job in the shared queue.
+          # Use both sets of receipts so a retry covers any missing portrait deliveries.
+          cp list.json base.json
+          cp portrait.json list.json
+          status=0
+          python -u portrait.py || status=1
+          cp base.json list.json
+          python -u worker.py || status=1
+          exit "$status"
   resume:
     needs: stock
     if: always() && !cancelled() && needs.stock.result != 'success'
