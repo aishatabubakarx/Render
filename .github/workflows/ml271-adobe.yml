@@ -10,14 +10,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   retry:
-    if: github.run_attempt == '1' && github.event.head_commit.message == 'Retry ML271 clips for Adobe only - batch 2'
+    if: github.run_attempt == '1' && github.event.head_commit.message == 'Queue 245 remaining ML271 videos for Adobe only across 20 parallel workers'
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        clip: [122,265,264,270,242,271,266,253,110,249,121,258,119,114,252,244,256,245,250,124]
+        lane: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,38 +33,84 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg
           python -m pip install playwright==1.56.0 'pillow>=11,<13' 'paramiko>=3.5,<5'
           python -m playwright install --with-deps --only-shell chromium
-      - name: Render native UHD ProRes MOV and validate all frames
+      - name: Render, check and transfer only the remaining Adobe files
         working-directory: motion271
         env:
-          CLIP: ${{ matrix.clip }}
-        run: |
-          [[ "$CLIP" =~ ^[1-9][0-9]{0,2}$ && "$CLIP" != 20 && "$CLIP" -le 271 ]]
-          python -u encode.py "$CLIP"
-      - name: Send just this MOV to Adobe SFTP
-        working-directory: motion271
-        env:
-          CLIP: ${{ matrix.clip }}
+          LANE_INDEX: ${{ matrix.lane }}
           ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
           ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
           ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
           ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
         run: |
           python -u - <<'PY'
+          import os, subprocess, sys, time
           from worker import session, credentials
           from types import SimpleNamespace
           from pathlib import Path
-          import os
-          n=int(os.environ['CLIP'])
-          assert 1<=n<=271 and n!=20
-          p=Path(f'ML271_{n:03}.mov')
-          assert p.is_file() and 0<p.stat().st_size<3900000000
-          pin=SimpleNamespace(data={'host_key':'SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc'})
-          with session('adobe',credentials('adobe'),pin) as (put,stat):
+          lanes = [
+              [1,2,29,40,215,200,227,75,160,155,41,42,247],
+              [19,31,140,94,179,65,181,38,83],
+              [3,21,225,204,87,44,107,138,60,51,63,108,101],
+              [96,15,45,206,224,217,219,167,241,159,106,74,115],
+              [145,91,211,187,195,136,69,177,246,62],
+              [5,28,213,205,143,133,210,240,142,35,154,67,259],
+              [24,27,86,79,221,137,214,255,182,147,156,169,257],
+              [18,152,149,89,197,139,237,33,131,104,176,262,70],
+              [8,10,146,228,203,186,153,36,59,251,171,174,120],
+              [23,14,85,191,193,236,194,190,90,201,99,58,162],
+              [97,22,232,216,196,178,64,180,43,173,164,109,111],
+              [32,7,76,92,231,126,47,100,82,55,66,157,112],
+              [9,26,95,46,235,208,93,218,132,198,56,175,254],
+              [6,25,226,212,229,189,151,134,141,130,158,123,248],
+              [12,233,220,239,188,61,48,125,234,57,163,150,268],
+              [17,30,184,78,238,209,135,72,166,118,49,98,113],
+              [16,183,172,230,148,222,73,88,71,129,260,170],
+              [11,185,128,207,68,117,34,161,39,54],
+              [4,84,168,77,192,102,52,127,103,165,105,53],
+              [13,223,81,80,144,37,199,202,116,50],
+          ]
+          excluded = set([20,267,269,243,263,261,122,265,264,270,242,271,266,253,110,249,121,258,119,114,252,244,256,245,250,124])
+          flat = sum(lanes, [])
+          assert len(flat) == 245 and len(lanes) == 20
+          assert set(flat) == set(range(1,272))-excluded
+          lane = int(os.environ['LANE_INDEX'])
+          assert 1 <= lane <= len(lanes)
+          clean = {k:v for k,v in os.environ.items() if not k.startswith(('ADOBE_', 'GITHUB_', 'ACTIONS_', 'RUNNER_'))}
+          pin = SimpleNamespace(data={'host_key':'SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc'})
+          creds = credentials('adobe')
+          assert all(creds)
+          def transfer(p):
+              for delay in [0, 15, 45]:
+                  time.sleep(delay)
+                  started = False
+                  try:
+                      with session('adobe', creds, pin) as (put, stat):
+                          try:
+                              stat(p.name)
+                          except FileNotFoundError:
+                              started = True
+                              put(p, lambda n:None)
+                              print('SFTP size confirmed',p.name,p.stat().st_size,'verify in Contributor portal')
+                              return
+                          else:
+                              raise ValueError('Already on SFTP, check manually')
+                  except Exception as err:
+                      if started or isinstance(err,ValueError) or delay==45:
+                          raise
+                      print('Retry connection', type(err).__name__)
+          failed=[]
+          for n in lanes[lane-1]:
+              p=Path(f'ML271_{n:03}.mov')
+              print('Preparing',p.name)
               try:
-                  stat(p.name)
-              except FileNotFoundError:
-                  put(p,lambda n:None)
-                  print('SFTP size confirmed',p.name,p.stat().st_size,'verify in Contributor portal')
-              else:
-                  raise RuntimeError('Same name exists on SFTP, check portal before any retry')
+                  subprocess.run([sys.executable,'-u','encode.py',str(n)],check=True,env=clean,timeout=7200)
+                  assert p.is_file() and 0<p.stat().st_size<3900000000
+                  transfer(p)
+              except Exception as error:
+                  failed.append(p.name)
+                  print('::error::Check',p.name,type(error).__name__)
+              finally:
+                  p.unlink(missing_ok=True)
+          if failed:
+              raise RuntimeError(failed)
           PY
