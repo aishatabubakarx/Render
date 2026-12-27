@@ -1,8 +1,5 @@
 name: GL331 - 4K ProRes to Adobe, Shutterstock and Pond5
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/gl331.yml']
   workflow_dispatch:
     inputs:
       pass:
@@ -55,7 +52,12 @@ jobs:
           POND5_PASS: ${{ secrets.POND5_PASS }}
           POND5_HOST: ${{ secrets.POND5_HOST }}
         run: |
-          python -m zipfile -e scenes.zip .
+          if [[ -f scenes.zip ]]; then
+            python -m zipfile -e scenes.zip .
+          else
+            cp -R scenes/src ./src
+          fi
+          test -s src/35.js
           python -u worker.py
   resume:
     needs: stock
