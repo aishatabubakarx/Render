@@ -58,15 +58,23 @@ def render(item,test_frames=None):
     p=Path(item['file'])
     cmd=['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','image2pipe','-c:v','png','-threads','2','-framerate','30','-i','pipe:0','-an','-filter_threads','2','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le','-c:v','prores_aw','-profile:v','3','-vendor','apl0','-threads','4','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-movflags','+write_colr',str(p)]
     start=time.monotonic()
-    with browser() as (host,page):
-        page.evaluate('v=>init(v)',item)
-        with sp.Popen(cmd,stdin=sp.PIPE) as proc:
-            host.pipe,host.count=proc.stdin,0
-            try:
-                page.evaluate('n=>stream(n)',count)
-                assert host.count==count
-            finally:proc.stdin.close()
-            if proc.wait(timeout=100):raise RuntimeError('encoding failed')
+    if item['n']==0 and item['i']==19:
+        sp.run(['g++','-O3','-march=native','-ffast-math','-fopenmp','contour.cpp','-o','contour'],check=True)
+        cmd[cmd.index('image2pipe'):cmd.index('-framerate')]=['rawvideo','-pixel_format','rgb24','-video_size','3840x2160']
+        with sp.Popen(['./contour',str(count)],stdout=sp.PIPE,env={**os.environ,'OMP_NUM_THREADS':'3'}) as src:
+            try:sp.run(cmd,stdin=src.stdout,check=True)
+            finally:src.stdout.close()
+            if src.wait(timeout=60):raise RuntimeError('Contour render failed')
+    else:
+        with browser() as (host,page):
+            page.evaluate('v=>init(v)',item)
+            with sp.Popen(cmd,stdin=sp.PIPE) as proc:
+                host.pipe,host.count=proc.stdin,0
+                try:
+                    page.evaluate('n=>stream(n)',count)
+                    assert host.count==count
+                finally:proc.stdin.close()
+                if proc.wait(timeout=100):raise RuntimeError('encoding failed')
     validate(p,count)
     print('Passed',p.name,count,'frames',p.stat().st_size,'bytes',round(time.monotonic()-start,1),'seconds',flush=True)
 if __name__=='__main__':

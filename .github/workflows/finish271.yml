@@ -1,0 +1,59 @@
+name: Finish Contour Flow with native 4K rendering
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/finish271.yml']
+  workflow_dispatch:
+    inputs:
+      pass:
+        type: string
+        default: '1'
+        description: Resume pass
+concurrency:
+  group: motion271
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  stock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        lane: [19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: motion271
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg
+          python -m pip install playwright==1.56.0 'pillow>=11,<13' 'paramiko>=3.5,<5'
+
+      - name: Render 4K and upload remaining files
+        working-directory: motion271
+        env:
+          LANE: ${{ matrix.lane }}
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: |
+          python -c "from worker import Book; b=Book(); assert all(b.data.get(s+'/ML271_%03d.mov'%n)=='done' for n in range(40,272,20) for s in ['adobe','shutterstock','pond5'])"
+          python -u worker.py
