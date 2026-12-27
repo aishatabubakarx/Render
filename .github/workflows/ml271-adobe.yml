@@ -10,14 +10,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   retry:
-    if: github.run_attempt == '1' && github.event.head_commit.message == 'Retry five ML271 clips for Adobe only - pilot 01'
+    if: github.run_attempt == '1' && github.event.head_commit.message == 'Retry ML271 clips for Adobe only - batch 2'
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        clip: [267,269,243,263,261]
+        clip: [122,265,264,270,242,271,266,253,110,249,121,258,119,114,252,244,256,245,250,124]
     steps:
       - uses: actions/checkout@v4
         with:
