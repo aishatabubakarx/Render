@@ -1,0 +1,70 @@
+name: Adobe only - ML271 verified retry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ml271-adobe.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ml271-adobe-only
+  cancel-in-progress: false
+jobs:
+  retry:
+    if: github.run_attempt == '1' && github.event.head_commit.message == 'Retry five ML271 clips for Adobe only - pilot 01'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        clip: [267,269,243,263,261]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 53bdc12a22957455bb4babe5e8bd9aa7fad9810d
+          sparse-checkout: motion271
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare render tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg
+          python -m pip install playwright==1.56.0 'pillow>=11,<13' 'paramiko>=3.5,<5'
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Render native UHD ProRes MOV and validate all frames
+        working-directory: motion271
+        env:
+          CLIP: ${{ matrix.clip }}
+        run: |
+          [[ "$CLIP" =~ ^[1-9][0-9]{0,2}$ && "$CLIP" != 20 && "$CLIP" -le 271 ]]
+          python -u encode.py "$CLIP"
+      - name: Send just this MOV to Adobe SFTP
+        working-directory: motion271
+        env:
+          CLIP: ${{ matrix.clip }}
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: |
+          python -u - <<'PY'
+          from worker import session, credentials
+          from types import SimpleNamespace
+          from pathlib import Path
+          import os
+          n=int(os.environ['CLIP'])
+          assert 1<=n<=271 and n!=20
+          p=Path(f'ML271_{n:03}.mov')
+          assert p.is_file() and 0<p.stat().st_size<3900000000
+          pin=SimpleNamespace(data={'host_key':'SHA256:He3/iar+1trnBj2W47D2vfNZTYIMOdkXylfaKnrnOQc'})
+          with session('adobe',credentials('adobe'),pin) as (put,stat):
+              try:
+                  stat(p.name)
+              except FileNotFoundError:
+                  put(p,lambda n:None)
+                  print('SFTP size confirmed',p.name,p.stat().st_size,'verify in Contributor portal')
+              else:
+                  raise RuntimeError('Same name exists on SFTP, check portal before any retry')
+          PY
