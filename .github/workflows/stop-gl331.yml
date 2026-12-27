@@ -1,0 +1,23 @@
+name: Stop superseded GL331 selection
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stop-gl331.yml']
+concurrency:
+  group: gl331
+  cancel-in-progress: true
+permissions:
+  actions: write
+jobs:
+  stop:
+    if: github.event.head_commit.message == 'Stop original GL331 queue for revised clip selection'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm previous run cancellation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52168845387 --jq .status)
+          if [ "$state" != completed ]; then
+            gh api --method POST repos/$GITHUB_REPOSITORY/actions/runs/52168845387/cancel || true
+          fi
