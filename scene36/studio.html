@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><canvas></canvas>
+<script src="/active.js"></script>
+<script>
+async function stream({item,count,w,h}){
+ const canvas=document.querySelector('canvas');
+ canvas.width=w;canvas.height=h;
+ await document.fonts.ready;
+ const paint=await initialize(canvas,w,h,item.i);
+ const gl=[18,19,23,28,31,32,33,34].includes(item.n) ? (canvas.getContext("webgl2")||canvas.getContext("webgl")) : null;
+ let pending;
+ for(let n=0;n<count;n++){
+  paint(n/count);
+  if(canvas.width!==w||canvas.height!==h||gl&&(gl.isContextLost()||gl.getError()))throw Error('Frame error '+n);
+  const body=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+  if(!body)throw Error('Missing frame '+n);
+  if(pending)await pending;
+  pending=fetch('/frame/'+n,{method:'POST',body}).then(r=>{if(!r.ok)throw Error('Write failed')});
+ }
+ await pending
+}
+</script>
