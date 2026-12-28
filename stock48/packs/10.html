@@ -1,0 +1,60 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neon Tax Icons</title>
+<meta name="claude:search" content="Ten glowing neon tax and finance icon animations on black, including a tax form, calculator, money bag and bank. Each draws itself in and shimmers. Tap one to view it large.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#111116;--ink:#f4f4f6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+figure{margin:0;cursor:pointer}canvas{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+figcaption{padding:6px 2px}
+#big{position:fixed;inset:0;background:#000;display:none;place-items:center;z-index:9}
+#big canvas{width:min(100vw,177vh);border-radius:0}
+</style>
+<h2>Neon Tax Icons</h2><p>Tap a video to view it large from the start; tap again to close.</p>
+<main></main><div id="big"><canvas width="1920" height="1080"></canvas></div>
+<script>
+// round shapes as path text
+const O=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const B=(x,y,w,h)=>`M${x+8} ${y}h${w-16}q8 0 8 8v${h-16}q0 8 -8 8h${16-w}q-8 0 -8 -8v${16-h}q0 -8 8 -8z`;
+const TAX=(x,y)=>`M${x} ${y}h20M${x+10} ${y}v28|M${x+27} ${y+28}l11-28 11 28M${x+31} ${y+19}h14|M${x+56} ${y}l20 28M${x+76} ${y}l-20 28`;
+const PCT=(x,y)=>`M${x+12} ${y-13}l-24 26|${O(x-10,y-9,5)}|${O(x+10,y+9,5)}`;
+const DOL=(x,y)=>`M${x+14} ${y-15}c-8-9-28-7-28 5s28 7 28 20s-20 14-29 4|M${x} ${y-27}v54`;
+// name, colour, strokes
+const V=[
+['Tax Form','#6a4bff',['M160 115V30q0-18 18-18H42q-10 0-10 10v160q0 8 8 8h105q10 0 8-10',O(178,30,0.1)+'M160 30h30q0-22-12-18',TAX(55,42),'M52 115h55M52 137h55M52 159h55',O(152,145,38),PCT(152,145)].join('|')],
+['Calculator','#00d9ff',B(45,10,110,180)+'|'+B(60,28,80,38)+'|'+[88,123,158].flatMap(y=>[72,100,128].map(x=>O(x,y,9))).join('|')+'|M95 47h32'],
+['Money Bag','#24f07a','M72 55C35 80 20 120 30 160q8 28 45 28h50q37 0 45-28c10-40-5-80-42-105z|M72 55L58 20q18 8 28-4q14 14 28 0q10 12 28 4l-14 35|M70 55h60|'+DOL(100,122)],
+['Piggy Bank','#ff3fa4',`M45 80C70 45 135 45 160 80h22v45h-20q-6 16-22 25v25h-25v-17q-18 4-35 0v17H55v-28q-22-15-26-42H15V85h20z|M85 62h35|${O(142,95,4)}|M45 80q-22-5-18-28|${O(102,28,18)}|M102 18v20`],
+['Wallet','#ffae00','M25 55v110q0 15 15 15h135V70H40q-15 0-15-15t15-18h115v33|'+B(128,105,55,42)+'|'+O(148,126,6)],
+['Growth Chart','#c6ff00',`M25 20v160h160|${B(48,125,22,45)}|${B(90,100,22,70)}|${B(132,72,22,98)}|M42 95l40-32 30 14 62-52|M148 22h28v28`],
+['Tax Office','#4f8dff','M20 62L100 15l80 47z|'+O(100,43,10)+'|M35 78h130|'+[45,82,118,155].map(x=>`M${x} 90v62`).join('|')+'|M30 165h140|M18 184h164'],
+['Coin Stacks','#ffd60a',[45,70,95,120,145].map(y=>`M20 ${y+20}a40 12 0 0 0 80 0`).join('|')+'|M20 65a40 12 0 1 0 80 0a40 12 0 1 0 -80 0M20 65v100M100 65v100|'+O(145,80,40)+'|'+DOL(145,80)],
+['Tax Day','#ff4a3d',B(22,32,156,152)+'|M22 70h156|M60 18v30M140 18v30|'+TAX(62,90)+'|'+PCT(100,152)],
+['Tax Audit','#c04bff',`M125 100V35L105 12H35q-8 0-8 8v155q0 8 8 8h62|M105 12v23h20|M45 55h60M45 80h60M45 105h35|${O(130,130,38)}|M157 157l30 30|${PCT(130,130)}`]];
+const paths=V.map(v=>v[2].split('|').map(d=>new Path2D(d)));
+function draw(c,i,t){
+ const col=V[i][1];c.fillStyle='#000';c.fillRect(0,0,1920,1080);c.save();
+ c.translate(960,540);c.scale(3.6,3.6);c.translate(-100,-100);c.lineCap=c.lineJoin='round';
+ const fade=Math.min(1,(6-t)/.35);
+ paths[i].forEach((p,k)=>{
+  const g=Math.max(0,Math.min(1,(t-k*.06)/1.3));if(!g)return;
+  const flick=.9+.1*Math.sin(t*Math.PI*4+k);
+  c.setLineDash([g*700,800]);c.lineDashOffset=0;c.shadowColor=col;c.strokeStyle=col;
+  c.globalAlpha=fade*flick;c.shadowBlur=70;c.lineWidth=6;c.stroke(p);c.shadowBlur=25;c.stroke(p);
+  c.strokeStyle='#fff';c.globalAlpha=fade*.35;c.shadowBlur=0;c.lineWidth=2;c.stroke(p);
+  if(g==1){c.setLineDash([45,155]);c.lineDashOffset=-t*100-k*37;c.globalAlpha=fade*.8;c.shadowBlur=20;c.lineWidth=3;c.stroke(p)}
+ });c.restore()}
+const main=document.querySelector('main'),big=document.querySelector('#big'),bc=big.firstChild.getContext('2d'),list=[];let open=-1,start=0,now=0;
+V.forEach((v,i)=>{const f=document.createElement('figure');f.innerHTML=`<canvas width="640" height="360"></canvas><figcaption>${i+1}. ${v[0]}</figcaption>`;main.append(f);
+ const x=f.firstChild.getContext('2d');x.scale(1/3,1/3);const o={x,on:i<4};list.push(o);
+ if(window.IntersectionObserver)new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(f);else o.on=true;
+ f.onclick=()=>{open=i;start=now;big.style.display='grid'}});
+big.onclick=()=>{open=-1;big.style.display='none'};
+function tick(ms){now=ms/1000;if(open>=0)draw(bc,open,(now-start)%6);else list.forEach((o,i)=>o.on&&draw(o.x,i,now%6));requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=list[j].x.canvas;;cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*6;gg.save();draw(list[j].x,j,z);gg.restore();};};
+</script>

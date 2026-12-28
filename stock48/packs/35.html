@@ -1,0 +1,81 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ten star time-lapses</title>
+<meta name="claude:search" content="Ten animated night sky time-lapses with the Milky Way over silhouetted landscapes such as a lake, desert and lighthouse. Play them and save any one as a 20 second video.">
+<style>
+:root{box-sizing:border-box;--bg:#fbf8ee;--fg:#1d2a1f;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17201a;--fg:#f4f1e4;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#17201a;--fg:#f4f1e4;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}h1{margin:0 0 4px;font-size:2rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px;margin-top:20px}
+figure{margin:0}canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:8px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+button{font:inherit;padding:6px 14px;border:2px solid var(--fg);border-radius:99px;background:none;color:var(--fg);cursor:pointer}button:disabled{opacity:.45;cursor:default}
+</style></head><body><main><h1>Ten star time-lapses</h1>
+<div>Each video lasts 20 seconds. Saving records it in real time, so keep this tab open.</div><div id="msg" role="status"></div><div id="grid"></div></main>
+<script>
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const TAU=Math.PI*2,L=20,W=1920,H=1080;
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+function blob(g,x,y,r,c,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);const a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y,n=6)=>{let s=0,a=.5;for(let i=0;i<n;i++){s+=a*noise(x,y);x=x*2.03+17;y=y*2.03+9;a*=.5}return s};
+const cl=x=>x<0?0:x>1?1:x;
+/* milky way: warped fractal clouds cut by dust lanes, painted once per scene */
+function sky(s){const w=2400,h=1521,n=mk(w,h),ng=n.getContext('2d'),im=ng.createImageData(w,h),d=im.data,co=Math.cos(s.tilt),si=Math.sin(s.tilt),cols=s.neb.map(c=>c.split(',').map(Number)),A=cols[0],B=cols[1]||A,dens=new Float32Array(w*h);
+for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){const dx=x/3-400,dy=y/3-253,u=(dx*co+dy*si)/153+s.seed,v=(-dx*si+dy*co)/113;
+const wx=fbm(u*1.3,v*1.3+5,4)-.5,wy=fbm(u*1.3+31,v*1.3,4)-.5,vv=v+wy*1.1,band=Math.exp(-vv*vv*.9),core=Math.exp(-vv*vv*5);
+const cloud=fbm(u*2.2+wx*2,vv*2.2+wy*2),fine=fbm(u*9+wy*3,vv*9,5),dust=cl((fbm(u*3.4+wx*3+7,vv*5+wy*3,6)-.47)*5)*cl(1.3-Math.abs(vv)*1.1);
+const glow=band*cl((cloud-.28)*2.3)*(.55+fine*.9)+core*cl((cloud-.4)*3)*.6,t=cl((fbm(u*1.1+50,v*1.1,4)-.4)*4),hot=cl((glow-.55)*1.6),keep=1-dust*.82;
+for(let c=0;c<3;c++){const base=A[c]+(B[c]-A[c])*t;d[k+c]=(base+([255,236,214][c]-base)*hot)*cl(glow*1.15)*keep+2}
+d[k+3]=cl(glow*1.3+dust*band*.55)*255;dens[y*w+x]=band*cl(cloud*1.6-.3)*keep}
+ng.putImageData(im,0,0);const c=mk(2400,1520),g=c.getContext('2d'),R=rng(s.seed);g.drawImage(n,0,0,2400,1520);
+g.globalCompositeOperation='lighter';
+for(let i=0;i<60000;i++){const x=R()*2400,y=R()*1520;if(i>9000&&R()>dens[(y|0)*w+(x|0)]*1.3)continue;const q=R();g.fillStyle=`rgba(${q<.18?'255,205,170':q<.6?'255,255,255':'185,210,255'},${.15+R()**3*.8})`;const z=.7+R()**6*2.2;g.fillRect(x,y,z,z)}
+for(let i=0;i<170;i++){const x=R()*2400,y=R()*1520,z=1.2+R()**5*3.2,col=R()<.3?'255,210,170':'190,215,255';blob(g,x,y,z*5,col,.45);g.fillStyle='#fff';g.beginPath();g.arc(x,y,z,0,TAU);g.fill();if(z>3){g.fillStyle=`rgba(${col},.45)`;g.fillRect(x-z*7,y-.6,z*14,1.2);g.fillRect(x-.6,y-z*7,1.2,z*14)}}
+return c}
+function fill(g,pts,c){g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill()}
+function ridge(g,y,amp,seed,c='#02030a'){const p=[[0,H]];for(let x=0;x<=W;x+=4)p.push([x,y+(fbm(x/420+seed,seed,7)-.5)*amp*14]);p.push([W,H]);fill(g,p,c);return p}
+/* drooping, ragged boughs */
+function pine(g,x,y,h,c='#02030a'){const R=rng((x*7+h*13|0)+11);g.fillStyle=c;g.fillRect(x-h*.008-1,y-h*.9,h*.016+2,h*.9);const n=34;for(let i=0;i<n;i++){const f=i/n,yy=y-h+h*.94*f,w=h*(.015+.2*f)*(.65+R()*.55);for(const d of[-1,1]){const l=w*(.7+R()*.5),p=[[x,yy-h*.02]];for(let j=1;j<=6;j++){const q=j/6,by=yy+q*q*l*.35;p.push([x+d*l*q,by-h*.006*R()],[x+d*l*(q-.06),by+h*(.012+R()*.022)*(1-q*.7)])}p.push([x,yy+h*.035]);fill(g,p,c)}}}
+const forest=(g,y,n,h,seed,c)=>{const R=rng(seed);for(let i=0;i<n*3;i++)pine(g,i*W/(n*3)+R()*70,y+R()*40,h*(.35+R()*R()*.9),c)};
+const box=(g,x,y,w,h,c='#02030a')=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function meteor(g,t,i){const u=(t+i*2.9)%4.3/.8;if(u>1)return;const x=300+(i*577)%1400-u*380,y=60+(i*211)%300+u*220,q=g.createLinearGradient(x,y,x+190,y-110);q.addColorStop(0,`rgba(255,255,255,${1-u})`);q.addColorStop(1,'rgba(255,255,255,0)');g.strokeStyle=q;g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x+190,y-110);g.stroke()}
+const S=(name,seed,top,low,neb,tilt,turn,land,extra)=>({name,seed,top,low,neb,tilt,turn,land,extra});
+const scenes=[
+S('Pine ridge',3,'#07103a','#3c5c96',['90,130,210','170,110,190','130,190,220'],-.6,.2,(g)=>{ridge(g,850,22,4,'#0b1430');forest(g,900,22,90,3,'#070d20');ridge(g,960,16,14);forest(g,990,12,170,9);[60,180,260].forEach((x,i)=>pine(g,x,1080,1000-i*220));pine(g,1700,1080,480);pine(g,1850,1080,380)}),
+S('Mirror lake',11,'#0a0c2e','#54507e',['200,120,160','100,120,220','240,180,150'],-1.1,.14,(g,t)=>{ridge(g,650,30,6.3,'#1b1c40');ridge(g,715,20,2.7,'#06081a');g.save();for(let y=0;y<320;y+=4){const off=Math.sin(y*.23+t*2.2)*y*.035;g.drawImage(g.canvas,0,(756-y-4)*g.canvas.width/W,g.canvas.width,4*g.canvas.width/W,off,760+y,W,4.6)}g.restore();box(g,0,760,W,320,'rgba(3,8,30,.38)');box(g,0,757,W,4);forest(g,1085,3,190,19)}),
+S('Desert meteor shower',23,'#120a30','#8a4a5a',['230,130,100','140,90,180','250,200,150'],-.35,.1,(g)=>{fill(g,[[0,1080],[0,800],[180,790],[210,600],[420,590],[460,820],[800,900],[1300,870],[1360,700],[1480,690],[1520,860],[1920,830],[1920,1080]],'#0a0408');ridge(g,990,9,8)},(g,t)=>{for(let i=0;i<5;i++)meteor(g,t,i)}),
+S('Aurora over snow',31,'#020c24','#12485a',['80,160,200','90,200,170'],-.8,.12,(g)=>{ridge(g,800,34,12,'#3d5878');forest(g,900,26,110,8,'#0c1a2c');ridge(g,930,14,13,'#7f9dbd');forest(g,960,10,240,5);ridge(g,1040,9,2,'#b9cde4')},(g,t)=>{for(let x=0;x<W;x+=8){const y=330+Math.sin(x/260+t*.5)*110+Math.sin(x/97-t*.9)*40,h=220+Math.sin(x/53+t*1.7)*90,q=g.createLinearGradient(0,y-h,0,y+40);q.addColorStop(0,'rgba(150,80,255,0)');q.addColorStop(.75,'rgba(60,255,160,.3)');q.addColorStop(1,'rgba(60,255,160,0)');box(g,x,y-h,8,h+40,q)}}),
+S('Lighthouse coast',41,'#050b2a','#2f6a8c',['90,150,220','150,170,230'],-1.3,.16,(g,t)=>{box(g,0,860,W,220,'#04101f');for(let i=0;i<70;i++)box(g,(i*293)%1900+Math.sin(t+i)*25,875+(i*61)%200,40,2,'rgba(150,200,255,.2)');fill(g,[[1250,1080],[1380,830],[1580,780],[1920,820],[1920,1080]],'#02030a');fill(g,[[1500,800],[1525,480],[1575,480],[1600,800]],'#02030a');box(g,1515,440,70,40,'#ffe9a8');fill(g,[[1505,440],[1550,400],[1595,440]],'#02030a')},(g,t)=>{const a=Math.PI+Math.sin(t*TAU/10)*.45,q=g.createRadialGradient(1550,460,0,1550,460,1300);q.addColorStop(0,'rgba(255,235,170,.55)');q.addColorStop(1,'rgba(255,235,170,0)');g.fillStyle=q;g.beginPath();g.moveTo(1550,460);g.arc(1550,460,1300,a-.06,a+.06);g.fill()}),
+S('Windmill star trails',53,'#030616','#263663',['90,110,190'],-.9,0,(g,t)=>{ridge(g,930,10,21);fill(g,[[470,950],[520,520],[580,520],[630,950]],'#02030a');g.save();g.translate(550,520);g.rotate(t*.35);for(let i=0;i<4;i++){g.rotate(TAU/4);box(g,-6,0,12,290);box(g,6,70,55,210)}g.restore()},(g,t)=>{const R=rng(99);g.lineWidth=2.2;for(let i=0;i<650;i++){const r=20+R()*1700,a=R()*TAU;g.strokeStyle=`rgba(${i%5?'200,220,255':'255,210,180'},${.3+R()*.6})`;g.beginPath();g.arc(1150,330,r,a,a+.02+t*.022);g.stroke()}}),
+S('Campsite',61,'#0b0b2c','#43507f',['150,120,220','110,170,220','220,140,170'],-1.5,.18,(g,t)=>{ridge(g,780,34,31,'#141c3c');ridge(g,860,18,32,'#0a0f24');forest(g,910,18,200,77,'#04060f');box(g,0,900,W,180);blob(g,860,960,330,'255,140,50',.4+Math.sin(t*9)*.04);fill(g,[[980,985],[1130,760],[1310,985]],'#e8862c');fill(g,[[1085,985],[1130,840],[1180,985]],'#ffd98a');for(let i=0;i<3;i++)fill(g,[[815+i*30,975],[850+i*20,890-Math.sin(t*11+i*2)*22],[885+i*8,975]],['#ff7a1a','#ffd04a','#ff9a2a'][i])}),
+S('Savanna moonrise',71,'#140d33','#a0615a',['200,140,170','120,110,200'],-.5,.09,(g)=>{ridge(g,900,14,40,'#2a1426');ridge(g,960,8,41);fill(g,[[1330,970],[1355,760],[1270,640],[1300,630],[1370,720],[1420,600],[1445,610],[1390,760],[1385,970]],'#02030a');[[1270,620,190],[1450,575,230],[1360,540,180]].forEach(([x,y,r])=>{g.fillStyle='#02030a';g.beginPath();g.ellipse(x,y,r,r*.22,0,0,TAU);g.fill()})},(g,t)=>{const y=930-t*17;blob(g,420,y,240,'255,220,170',.45);g.fillStyle='#fff0d2';g.beginPath();g.arc(420,y,62,0,TAU);g.fill()}),
+S('City edge',83,'#080d2b','#7a5a70',['110,130,220','180,120,190'],-1,.15,(g,t)=>{const R=rng(17);for(let x=0;x<W;x+=62){const h=90+R()*260;box(g,x,1080-h,56,h);for(let y=1095-h;y<1060;y+=30)for(let i=0;i<3;i++)if(R()<.25&&(R()<.8||Math.sin(t+x+y)>0))box(g,x+9+i*16,y,7,11,'#ffd27a')}}),
+S('Cactus valley',97,'#06122f','#2e7a86',['90,190,200','170,120,210','240,170,160'],-.75,.22,(g)=>{ridge(g,900,18,51,'#071320');ridge(g,990,10,61);const arm=(x,y,h)=>{g.strokeStyle='#02030a';g.lineCap=g.lineJoin='round';g.lineWidth=h*.11;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-h);g.moveTo(x,y-h*.4);g.lineTo(x-h*.22,y-h*.4);g.lineTo(x-h*.22,y-h*.72);g.moveTo(x,y-h*.55);g.lineTo(x+h*.2,y-h*.55);g.lineTo(x+h*.2,y-h*.85);g.stroke()};arm(260,1040,620);arm(600,990,230);arm(1680,1030,430)},(g,t)=>meteor(g,t,2))];
+function draw(g,o,t){o.sheet||=sky(o);const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,o.top);q.addColorStop(.85,o.low);g.fillStyle=q;g.fillRect(0,0,W,H);
+g.save();g.translate(960,1100);g.rotate(o.turn*1.6*(t/L-.5));g.drawImage(o.sheet,-1500,-1700,3000,1900);g.restore();
+const R=rng(o.seed+5);for(let i=0;i<60;i++){const x=R()*W,y=R()*700;blob(g,x,y,7,'255,255,255',Math.max(0,Math.sin(t*(2+R()*3)+i))*.8)}
+blob(g,1100,930,900,o.neb[1]||o.neb[0],.3);o.extra?.(g,t);o.land(g,t);const v=g.createRadialGradient(960,480,500,960,540,1250);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,8,.55)');box(g,0,0,W,H,v)}
+let dl=null,busy=false;const items=[],msg=document.getElementById('msg');
+function render(o,t){const g=o.c.getContext('2d');g.setTransform(o.c.width/1920,0,0,o.c.width/1920,0,0);draw(g,o.s,t)}
+const io=new IntersectionObserver(es=>es.forEach(e=>items.find(o=>o.c==e.target).on=e.isIntersecting));
+scenes.forEach(s=>{const f=document.createElement('figure');f.innerHTML='<canvas width="960" height="540"></canvas><figcaption><span></span><button disabled>Save video</button></figcaption>';
+const o={s,c:f.querySelector('canvas'),b:f.querySelector('button'),on:false};f.querySelector('span').textContent=s.name;o.c.setAttribute('aria-label',s.name);o.b.onclick=()=>save(o);items.push(o);document.getElementById('grid').append(f);setTimeout(()=>render(o,11),items.length*60);io.observe(o.c)});
+function save(o){const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+if(!type||!o.c.captureStream){msg.textContent='This browser can’t record video. Try Chrome on a computer.';return}
+busy=true;items.forEach(i=>i.b.disabled=true);o.c.width=1920;o.c.height=1080;render(o,0);
+const parts=[],r=new MediaRecorder(o.c.captureStream(30),{mimeType:type,videoBitsPerSecond:12e6}),t0=performance.now();
+r.ondataavailable=e=>parts.push(e.data);
+r.onstop=async()=>{busy=false;o.c.width=960;o.c.height=540;items.forEach(i=>i.b.disabled=false);o.b.textContent='Save video';
+try{await dl.save({filename:o.s.name.toLowerCase().replaceAll(' ','-')+(type.includes('mp4')?'.mp4':'.webm'),data:new Blob(parts,{type:type.split(';')[0]})});msg.textContent=''}catch(e){msg.textContent='The video wasn’t saved. Press Save video to try again.'}};
+r.start();(function step(){const t=(performance.now()-t0)/1000;if(t>=L){r.stop();return}render(o,t);o.b.textContent='Recording, '+Math.ceil(L-t)+'s';requestAnimationFrame(step)})()}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function tick(n){if(!busy&&!still)items.forEach(o=>o.on&&render(o,n/1000%L));requestAnimationFrame(tick)})(0);
+window.claude?.use?.('downloads').then(d=>{dl=d;if(d)items.forEach(i=>i.b.disabled=false);else msg.textContent='Saving isn’t available in this view.'});
+
+;window.prepare=async(j,ww,hh)=>{let cc=items[j].c;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*20;render(items[j],z);};};
+</script></body></html>

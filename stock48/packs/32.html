@@ -1,0 +1,70 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ten snow frames</title>
+<meta name="claude:search" content="Ten original looping winter frame overlays on pure black, 15 seconds each, with snowflakes, soft bokeh bubbles and sparkles. Pick a film, pause, view full screen or play all ten.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f3f2f6;--fg:#1c1826;--line:#cbc7d6;--on:#6a3fd0;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15121d;--fg:#eeeaf6;--line:#3a3449;--on:#b99bff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15121d;--fg:#eeeaf6;--line:#3a3449;--on:#b99bff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}h1{font:500 28px/1.2 Georgia,serif;margin:0 0 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#000}
+#bar{height:3px;background:var(--on);width:0}
+.c{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--on);color:var(--on)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}#list button{text-align:left}
+</style></head><body><main>
+<h1>Ten snow frames</h1>
+<canvas id="v" width="1280" height="720" aria-label="Animated film"></canvas><div id="bar"></div>
+<div class="c"><button id="play">Pause</button><button id="all" aria-pressed="false">Play all ten</button><button id="full">Full screen</button></div>
+<div id="list"></div></main>
+<script>
+const cv=document.getElementById('v'),g=cv.getContext('2d'),W=1280,H=720,T=Math.PI*2,S=Math.sin,C=Math.cos;
+const R=n=>{const x=S(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},F=x=>x-Math.floor(x);
+const sprites={};
+function dot(x,y,r,c,a=1){if(a<=0||r<=0)return;let s=sprites[c];if(!s){s=sprites[c]=document.createElement('canvas');s.width=s.height=64;const k=s.getContext('2d'),q=k.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.14,c);q.addColorStop(.4,c+'44');q.addColorStop(1,c+'00');k.fillStyle=q;k.fillRect(0,0,64,64)}g.globalAlpha=Math.min(1,a);g.drawImage(s,x-r,y-r,r*2,r*2);g.globalAlpha=1}
+function line(p,c,w,a=1){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.globalAlpha=1}
+function bg(a,b){const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,W,H)}
+function dust(u,c,n=140){for(let i=0;i<n;i++)dot(R(i)*W,F(R(i+9)+u*(1+i%2))*H,2+R(i+3)*4,c,.25+.25*S(T*(u*(3+i%5)+R(i))))}
+
+const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;return[c,c.getContext('2d')]};
+function flake(col,style){const[c,k]=mk(128);k.translate(64,64);k.strokeStyle=col;k.lineCap='round';k.shadowColor=col;k.shadowBlur=6;
+for(let a=0;a<6;a++){k.save();k.rotate(a*T/6);k.lineWidth=4.5;k.beginPath();k.moveTo(0,0);k.lineTo(0,-56);for(const[y,l]of[[[-22,14],[-38,12]],[[-30,22],[-46,9]],[[-18,10],[-32,16],[-46,10]]][style]){k.moveTo(0,y);k.lineTo(l*.8,y-l*.7);k.moveTo(0,y);k.lineTo(-l*.8,y-l*.7)}k.stroke();k.restore()}return c}
+function bubble(col){const[c,k]=mk(128),q=k.createRadialGradient(64,64,0,64,64,62);[[0,'00'],[.55,'12'],[.86,'55'],[.94,'aa'],[1,'00']].forEach(([p,a])=>q.addColorStop(p,col+a));k.fillStyle=q;k.fillRect(0,0,128,128);k.fillStyle=col+'77';k.beginPath();k.ellipse(42,40,13,7,-.7,0,T);k.fill();return c}
+const pack=(f,b)=>({f:f.flatMap(c=>[0,1,2].map(n=>flake(c,n))),b:b.map(bubble),s:f[0]});
+const ICE=pack(['#ffffff','#cfeaff'],['#d8f4ff','#a8ffe0','#fff2b8']),AUR=pack(['#9ff8ff','#b9a8ff'],['#38e0ff','#8a6cff','#40ffb0']),GLD=pack(['#ffe6a3','#fff7df'],['#ffc14a','#ffe08a','#ff9a3c']);
+function put(img,x,y,r,rot,a){g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.translate(x,y);g.rotate(rot);g.drawImage(img,-r,-r,r*2,r*2);g.restore()}
+function spark(x,y,r,a,c){g.globalAlpha=Math.max(0,Math.min(1,a));g.fillStyle=c;g.beginPath();g.moveTo(x,y-r);for(const[px,py]of[[r,0],[0,r],[-r,0],[0,-r]])g.quadraticCurveTo(x,y,x+px,y+py);g.fill();g.globalAlpha=1}
+function snow(u,pos,set=ICE,n=330){bg('#000','#000');for(let i=0;i<n;i++){const p=pos(i);if(!p)continue;const[x,y,al=1,sc=1]=p,z=R(i+3),tw=.5+.5*S(T*(u*(2+i%6)+R(i+4))),wx=x+S(T*u*(1+i%3)+i)*14,wy=y+C(T*u*(1+i%2)+i*2)*12;
+if(i%9==0)put(set.b[i%set.b.length],wx,wy,(16+z*44)*sc,0,al*(.35+.4*tw));else if(i%4==0)spark(wx,wy,(4+z*11)*tw*sc,al*tw,set.s);else if(i%3==0)put(set.f[i%set.f.length],wx,wy,(10+z*z*34)*sc,R(i+5)*T+T*u*(i%2?1:-1),al*(.35+.6*tw));else dot(wx,wy,(3+z*6)*sc,set.s,al*(.25+.6*tw))}}
+const rim=(i,depth=190)=>{const side=R(i+11),d=R(i+12)**2*depth-20,v=R(i+13);return side<.32?[v*W,d]:side<.64?[v*W,H-d]:side<.82?[d,v*H]:[W-d,v*H]};
+const fade=(v,max,m=70)=>Math.min(1,(v+m)/m,(max+m-v)/m);
+const around=(f,ix,iy)=>{const a=f*T,c=C(a),d=S(a),p=.3;return[640+Math.sign(c)*Math.abs(c)**p*ix,360+Math.sign(d)*Math.abs(d)**p*iy]};
+const films=[
+['Frosted frame',u=>snow(u,rim,ICE,420)],
+['Snow curtains',u=>snow(u,i=>{const y=F(R(i)+u*(1+i%2))*860-70,d=R(i+12)**2*(230+60*S(y/110+T*u));return[i%2?d:W-d,y,fade(y,H)]},ICE,380)],
+['Drifting ribbons',u=>snow(u,i=>{const x=F(R(i)+(i%2?1:-1)*u)*1440-80,d=50+(R(i+12)-.5)*130+S(x/200*Math.PI/1.125+T*u*2)*40;return[x,i%2?d:H-d,fade(x,W)]},ICE,380)],
+['Corner blooms',u=>snow(u,i=>{const k=i%4,f=F(R(i)+u*2),r=f*(230+120*R(i+2)),a=R(i+1)*T/4;return[k%2?W-C(a)*r:C(a)*r,k>1?H-S(a)*r:S(a)*r,Math.min(1,(1-f)*2,f*8+.2),.7+f*.6]},ICE,440)],
+['Winter wreath',u=>snow(u,i=>{const a=R(i)*T+T*u*(i%5?1:-1),r=285+(R(i+1)+R(i+2)-1)*85+10*S(a*6+T*u*3);return[640+C(a)*r*1.25,360+S(a)*r]},ICE,430)],
+['Swirling border',u=>snow(u,i=>{const h=R(i),d=R(i+12)**1.6*140,p=around(F(h+u*(i%4?1:-1)),625-d,345-d);return[p[0],p[1],1,.6+.8*Math.pow(.5+.5*S(T*(h*3-u*3)),2)]},ICE,460)],
+['Rising frost',u=>snow(u,i=>{const f=F(R(i)+u*(1+i%2)),side=i%3,x=side==0?R(i+1)*W:side==1?R(i+1)**2*260:W-R(i+1)**2*260,top=side?800:220,y=760-f*top;return[x,y,Math.min(1,(1-f)*1.8,f*10),1.15-f*.4]},ICE,420)],
+['Crystal portal',u=>snow(u,i=>{const f=F(R(i)+u*2),a=R(i+1)*T+f*.8,r=250+f*f*560;return[640+C(a)*r*1.2,360+S(a)*r*.82,Math.min(1,f*5,(1-f)*5),.45+f*1.4]},ICE,420)],
+['Aurora ice',u=>snow(u,i=>{const p=rim(i,150),w=1+.9*Math.max(0,S((p[0]+p[1])/190-T*u*3));return[p[0],p[1],w/1.9,.6+w*.45]},AUR,430)],
+['Golden holiday',u=>snow(u,i=>{if(i%2)return rim(i,140);const k=i%4?1:0,f=F(R(i)+u),x=R(i+1)*W,sag=Math.abs(S(x/W*Math.PI*3+S(T*u)*.3))*105;return[x,k?20+sag+(R(i+2)-.5)*30:f*130+H-150,k?1:S(f*Math.PI)]},GLD,480)]];
+
+let cur=0,t=0,last=null,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,all=false;
+const $=id=>document.getElementById(id),btns=films.map((f,i)=>{const b=document.createElement('button');b.textContent=f[0];b.onclick=()=>pick(i);$('list').append(b);return b});
+function pick(i){cur=i;t=playing?0:6;btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));draw()}
+function draw(){g.globalCompositeOperation='source-over';g.save();const q=films[cur][1];q(F(t/15));g.restore();$('bar').style.width=t/15*100+'%'}
+const baseBg=bg;bg=(a,b)=>{g.globalCompositeOperation='source-over';baseBg(a,b);g.globalCompositeOperation='lighter'};
+function tick(n){if(playing&&last!==null){t+=Math.min(.1,(n-last)/1000);if(t>=15){if(all)pick((cur+1)%10);else t%=15}draw()}last=n;requestAnimationFrame(tick)}
+function label(){$('play').textContent=playing?'Pause':'Play'}
+$('play').onclick=()=>{playing=!playing;label()};
+$('all').onclick=e=>{all=!all;e.target.setAttribute('aria-pressed',all);if(all){playing=true;label();pick(0)}};
+$('full').onclick=()=>{cv.requestFullscreen&&cv.requestFullscreen().catch(()=>{})};
+cv.style.objectFit='contain';label();pick(0);requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=cv;pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*15;gg.save();t=z;draw();gg.restore();};};
+</script></body></html>

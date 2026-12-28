@@ -1,0 +1,91 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glitter Curtains: ten looping overlays</title>
+<meta name="claude:search" content="Ten animated glitter curtain overlays on black, with strings of beads, sparkles, hearts, rings and meteors. Pick a loop, watch it full screen, or record it as a 30 second video.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#000;--fg:#f3efe6;--dim:#9b958a;--line:#34312b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:400 28px Georgia,serif;margin:0 0 12px}
+canvas{width:100%;aspect-ratio:16/9;display:block;background:#000;border:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+button{background:#000;color:var(--fg);border:1px solid var(--line);padding:10px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--fg)}button:focus-visible{outline:2px solid #ffc24a}button:disabled{opacity:.5}
+#msg{color:var(--dim)}
+</style></head><body><main>
+<h1>Glitter Curtains</h1>
+<canvas id="c" width="1920" height="1080" aria-label="Animated glitter curtain"></canvas>
+<nav id="nav"></nav>
+<button id="full">Full screen</button> <button id="rec" hidden>Record 30s video</button>
+<p id="msg">Each loop is 30 seconds and seamless, on black for screen blending.</p>
+</main><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1920,H=1080,T=Math.PI*2;
+const $=id=>document.getElementById(id);
+let seed=1;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const fr=x=>x-Math.floor(x),mix=a=>a[R()*a.length|0];
+// point near the border; depth is biased toward the edge
+function edge(d){const p=R()*(W+H)*2,k=Math.pow(R(),2.2)*d;
+ if(p<W)return[p,k];if(p<W*2)return[p-W,H-k];if(p<W*2+H)return[k,p-W*2];return[W-k,p-W*2-H]}
+const cache={};
+function sprite(col,kind){const key=col+kind;if(cache[key])return cache[key];
+ const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d');
+ const q=x.createRadialGradient(64,64,0,64,64,64);
+ if(kind=='disc'){q.addColorStop(0,col);q.addColorStop(.6,col);q.addColorStop(.72,col+'88');q.addColorStop(1,col+'00')}
+ else{q.addColorStop(0,'#fff');q.addColorStop(.12,col);q.addColorStop(.4,col+'44');q.addColorStop(1,col+'00')}
+ x.fillStyle=q;x.fillRect(0,0,128,128);return cache[key]=s}
+function dot(x,y,r,col,a,kind='glow'){g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(sprite(col,kind),x-r,y-r,r*2,r*2)}
+function make(n,d,cols){return Array.from({length:n},()=>{const[x,y]=edge(d);return{x,y,c:mix(cols),s:R(),p:R(),k:1+(R()*3|0),big:R()<.14}})}
+const tw=(o,u)=>.55+.45*Math.sin(T*(u*(o.k+2)+o.p));
+function star(x,y,r,col,a){dot(x,y,r*.6,col,a);g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke()}
+// each strand: x, length, phase; beads travel an integer number of spacings per loop, so it is seamless
+function curtain(o){const c=Object.assign({n:44,gap:26,len:.76,cols:['#ffb524','#ffd45a','#ff8c12','#fff0b0'],fall:30,sway:0,spark:.14,shape:'star',up:0,wave:0,meteor:0,size:1},o);
+ const S=Array.from({length:c.n},(_,i)=>{const L=H*c.len*(.68+.32*R()),B=[];for(let j=0;j<L/c.gap;j++)B.push({c:mix(c.cols),s:R(),p:R(),k:3+(R()*9|0),hot:R()<c.spark});
+  return{x:(i+.5)*W/c.n,L,B,p:R(),k:2+(R()*3|0)}});
+ return u=>{S.forEach((t,i)=>{const L=t.L*(c.wave?.78+.22*Math.sin(T*(u*3-i/14)):1),N=t.B.length,shift=u*c.fall*(c.up?-1:1)+t.p*N;
+  for(let j=0;j<N;j++){const b=t.B[j],y=(((j+shift)%N+N)%N)*c.gap;if(y>L)continue;
+   const yy=c.up?H-y:y,x=t.x+c.sway*(y/H)*Math.sin(T*(u*3)+i*.28+y*.004),fade=Math.min(1,(1-y/L)*2.5),f=Math.pow(Math.max(0,Math.sin(T*(u*b.k+b.p))),3);
+   let a=fade*(.25+.75*f),r=(3+b.s*5)*c.size;
+   if(c.meteor){const d=fr(u*t.k*2+t.p-y/(H*1.4));a*=.15+Math.pow(d,7)*1.3;r*=1+Math.pow(d,9)}
+   if(c.shape=='heart'){g.globalAlpha=Math.min(1,a);g.fillStyle=b.c;g.font=(r*3.6)+'px serif';g.textAlign='center';g.fillText('\u2665',x,yy)}
+   else if(c.shape=='ring'){g.globalAlpha=Math.min(1,a);g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.arc(x,yy,r*1.3,0,T);g.stroke();if(b.hot)dot(x,yy,r*3,b.c,a*f)}
+   else if(b.hot&&c.shape=='star')star(x,yy,r*(1.5+f*3.5),b.c,a);
+   else dot(x,yy,r*(b.hot?3.4:1.8),b.c,a)}})}}
+const list=[
+['Gold curtain',{}],
+['Diamond rain',{cols:['#ffffff','#cfe8ff','#9fc4ff'],fall:75,spark:.2}],
+['Rose gold waves',{cols:['#ff9e8a','#ffc9b5','#e8748a'],wave:1,n:52}],
+['Sapphire sway',{cols:['#3d7bff','#7fd0ff','#b9a8ff'],sway:90}],
+['Emerald code fall',{cols:['#20e070','#8dffb0','#d6ff70'],meteor:1,n:56,gap:22,fall:45}],
+['Rising champagne',{cols:['#ffe2a0','#fff3d6','#dcae5a'],up:1,shape:'glow',spark:.25,n:60}],
+['Violet hearts',{cols:['#ff5fb0','#c77dff','#ff9ad5'],shape:'heart',n:32,gap:40,sway:30}],
+['Festive lights',{cols:['#ff4b55','#35d67a','#ffcb3d','#4aa8ff'],shape:'glow',n:30,gap:54,size:1.7,sway:45,fall:12}],
+['Crystal rings',{cols:['#7ff6ee','#e3fffd','#9bb8ff'],shape:'ring',n:34,gap:34,wave:1}],
+['Ember meteors',{cols:['#ff3b12','#ff8a1f','#ffd05a'],meteor:1,shape:'glow',fall:90,size:1.3}]
+].map(([n,o])=>[n,()=>curtain(o)]);
+let draw,start=0,busy=false;
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*30;gg.save();frame(start+z*1000);gg.restore();};};
+function pick(i){seed=1234+i*977;draw=list[i][1]();start=performance.now();[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));cur=i}
+let cur=0;
+list.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l[0];b.onclick=()=>{if(!busy)pick(i)};$('nav').append(b)});
+function frame(now){g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='lighter';draw(fr((now-start)/30000));requestAnimationFrame(frame)}
+pick(0);requestAnimationFrame(frame);
+$('full').onclick=()=>cv.requestFullscreen&&cv.requestFullscreen();
+(async()=>{let dl=null;try{dl=await window.claude?.use('downloads')}catch(e){}
+ const local=!window.claude;if(!(dl||local)||!window.MediaRecorder||!cv.captureStream)return;
+ const rec=$('rec'),msg=$('msg');let file=null;rec.hidden=false;
+ async function save(){try{if(dl)await dl.save(file);else{const a=document.createElement('a');a.href=URL.createObjectURL(file.data);a.download=file.filename;a.click()}
+  msg.textContent='Saved '+file.filename;file=null;rec.textContent='Record 30s video'}catch(e){msg.textContent='Not saved. Press Save video to try again.'}}
+ rec.onclick=()=>{if(file)return save();busy=true;rec.disabled=true;
+  const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const m=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:12e6}),parts=[];
+  m.ondataavailable=e=>parts.push(e.data);
+  m.onstop=()=>{busy=false;rec.disabled=false;file={filename:list[cur][0].toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm'),data:new Blob(parts,{type:type.split(';')[0]})};
+   rec.textContent='Save video';msg.textContent='Recording ready.'};
+  start=performance.now();m.start();msg.textContent='Recording. Keep this tab visible for 30 seconds.';setTimeout(()=>m.stop(),30000)};
+})();
+</script></body></html>

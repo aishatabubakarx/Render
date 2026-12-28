@@ -1,0 +1,72 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neon Countdown Timers</title>
+<meta name="claude:search" content="Ten animated digital countdown timers with neon, LED, flip clock and synthwave styles. Each counts thirty minutes down to zero in thirty seconds. Tap one to view it large.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#101016;--ink:#f4f4f6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+figure{margin:0;cursor:pointer}canvas{width:100%;aspect-ratio:16/9;border-radius:8px;display:block}
+figcaption{padding:6px 2px}
+#big{position:fixed;inset:0;background:#000;display:none;place-items:center;z-index:9}
+#big canvas{width:min(100vw,177vh);border-radius:0}
+</style>
+<h2>Neon Countdown Timers</h2><p>30 minutes count down in 30 seconds. Tap one to view it large from the start; tap again to close.</p>
+<main></main><div id="big"><canvas width="1920" height="1080"></canvas></div>
+<script>
+const TAU=Math.PI*2;
+let c,T;
+const SEG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const POS={a:[0,0,1],g:[0,1,1],d:[0,2,1],f:[0,0,0],b:[1,0,0],e:[0,1,0],c:[1,1,0]};
+// name, colour, glow, background, decoration, digit style
+const V=[
+['Electric Blue','#dceaff','#1a6bff','#030316','brick','seg'],
+['Hot Pink','#ffe0f2','#ff1f9d','#14020f','brick','seg'],
+['Matrix Green','#d8ffe4','#12e05a','#010b04','rain','seg'],
+['Red Alert','#ffdcd8','#ff2414','#110202','alert','seg'],
+['Golden Ring','#fff1c4','#ffae00','#0d0901','ring','seg'],
+['Flip Clock','#f5f5f5','#000','#2b2e36','flip','text'],
+['Dot Matrix','#ffe2b0','#ff7a00','#0b0703','plain','dot'],
+['Synthwave','#fff0ff','#b13cff','#12032b','sun','seg'],
+['Ice Orbit','#e6feff','#00d5ee','#02101a','orbit','seg'],
+['Cyber Loader','#f4ffb8','#c8e600','#07080a','bar','seg']];
+function line(x,y,X,Y,col,q){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=q;c.stroke()}
+function arc(r,a,b,col,q){c.beginPath();c.arc(960,500,r,a,b);c.strokeStyle=col;c.lineWidth=q;c.stroke()}
+function digit(n,x,y,v){const W=118,H=210;
+ if(v[5]=='text'){c.fillStyle='#14161b';c.beginPath();c.roundRect(x-14,y-35,146,280,18);c.fill();c.fillStyle=v[1];c.font='bold 220px system-ui';c.textAlign='center';c.fillText(n,x+59,y+183);line(x-14,y+105,x+132,y+105,v[3],7);return}
+ for(const k in POS){const [px,py,h]=POS[k],on=SEG[n].includes(k),X=x+px*W,Y=y+py*H/2;
+  c.globalAlpha=on?1:.07;c.shadowBlur=on?35:0;
+  if(v[5]=='dot'){c.fillStyle=v[1];for(let i=0;i<=4;i++){c.beginPath();c.arc(X+(h?i*W/4:0),Y+(h?0:i*H/8),10,0,TAU);c.fill()}}
+  else{c.lineCap='round';h?line(X+16,Y,X+W-16,Y,v[1],22):line(X,Y+16,X,Y+H/2-16,v[1],22)}}
+ c.globalAlpha=1;c.shadowBlur=0}
+function deco(v,p){const k=v[4],g=v[2];
+ if(k=='brick'){for(let y=0,r=0;y<1080;y+=54,r++){line(0,y,1920,y,g+'22',3);for(let x=r%2*75;x<1920;x+=150)line(x,y,x,y+54,g+'22',3)}}
+ if(k=='rain'){c.fillStyle=g;for(let i=0;i<64;i++)for(let j=0;j<10;j++){c.globalAlpha=.3*(1-j/10);c.fillRect(i*30+8,((i*197+T*(120+i%5*60)-j*28)%1400+1400)%1400-150,5,20)}c.globalAlpha=1}
+ if(k=='alert'){c.globalAlpha=.15+.15*Math.sin(T*TAU);c.fillStyle=g;c.fillRect(0,0,1920,70);c.fillRect(0,1010,1920,70);c.globalAlpha=1;for(let x=-80+T*80%80;x<1960;x+=80){line(x,80,x+40,120,g,14);line(x,960,x+40,1000,g,14)}}
+ if(k=='ring'){arc(500,0,TAU,g+'33',10);arc(500,-TAU/4,-TAU/4+TAU*(1-p),g,10)}
+ if(k=='orbit'){for(let i=0;i<3;i++){const a=T*(.5+i*.3)*(i%2?-1:1);arc(490-i*22,a,a+2.2,g+(i?'77':'ff'),7)}}
+ if(k=='sun'){const s=c.createLinearGradient(0,90,0,720);s.addColorStop(0,'#ffd36b55');s.addColorStop(1,'#ff2e9a55');c.fillStyle=s;c.beginPath();c.arc(960,720,540,Math.PI,TAU);c.fill();for(let i=0;i<12;i++){const y=730+Math.pow((i+T%1)/12,2)*350;line(0,y,1920,y,g,3)}for(let i=-12;i<=12;i++)line(960+i*60,730,960+i*300,1080,g,3)}
+ if(k=='bar'){for(let i=0;i<40;i++){c.fillStyle=i<(1-p)*40?g:g+'22';c.fillRect(300+i*33,830,24,50)}c.strokeStyle=g;c.lineWidth=5;c.strokeRect(270,200,1380,720)}
+}
+function draw(x,n,t){c=x;T=t;const v=V[n],left=Math.ceil(Math.max(0,30-t)*60),p=Math.min(1,t/30);
+ c.fillStyle=v[3];c.fillRect(0,0,1920,1080);deco(v,p);
+ const s=[0,left/60|0,left%60].map(a=>String(a).padStart(2,'0')),small=v[4]=='ring'||v[4]=='orbit';
+ c.save();c.translate(960,500);if(small)c.scale(.62,.62);c.translate(-960,-500);
+ c.shadowColor=v[2];
+ s.forEach((q,g)=>{const x=345+g*465;digit(+q[0],x,395,v);digit(+q[1],x+170,395,v);
+  c.fillStyle=v[1];c.shadowBlur=25;c.font='bold 52px monospace';c.textAlign='center';c.fillText(['HOUR','MINS','SECS'][g],x+144,710);
+  if(g<2&&(left==0||t%1<.7)){c.fillRect(x+357,450,25,25);c.fillRect(x+357,525,25,25)}c.shadowBlur=0});
+ c.restore()}
+const main=document.querySelector('main'),big=document.querySelector('#big'),bc=big.firstChild.getContext('2d'),list=[];let open=-1,start=0,now=0;
+V.forEach((v,i)=>{const f=document.createElement('figure');f.innerHTML=`<canvas width="640" height="360"></canvas><figcaption>${i+1}. ${v[0]}</figcaption>`;main.append(f);
+ const x=f.firstChild.getContext('2d');x.scale(1/3,1/3);const o={x,on:i<4};list.push(o);
+ if(window.IntersectionObserver)new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(f);else o.on=true;
+ f.onclick=()=>{open=i;start=now;big.style.display='grid'}});
+big.onclick=()=>{open=-1;big.style.display='none'};
+function tick(ms){now=ms/1000;if(open>=0)draw(bc,open,(now-start)%33);else list.forEach((o,i)=>o.on&&draw(o.x,i,now%33));requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=list[j].x.canvas;;cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*33;gg.save();draw(list[j].x,j,z);gg.restore();};};
+</script>

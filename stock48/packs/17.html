@@ -1,0 +1,85 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten 3D falling drops</title>
+<meta name="claude:search" content="Ten 3D animations of objects such as capsules, tablets, coins, dice and marbles falling and piling up on black. Pause or save each as a ten-second video. Resembles falling-pills stock footage.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#131417;--fg:#f4f4f6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:20px}
+main{max-width:1000px;margin:auto}h1{font:800 clamp(28px,6vw,44px)/1.1 system-ui,sans-serif;margin:0 0 12px}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--fg);border-radius:20px;padding:4px 14px;cursor:pointer}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+figure{margin:0}canvas{width:100%;display:block;background:#000}figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+</style></head><body><main><h1>Ten 3D falling drops</h1><button id="pause">Pause</button><p id="msg" role="status"></p><div class="grid" id="grid"></div></main>
+<script src="/three.js"></script>
+<script>
+window.onerror=m=>{document.getElementById("msg").textContent="This device could not draw the animation ("+m+"). Try another browser."};
+const T3=THREE,V3=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z),TAU=Math.PI*2,FR=600;
+const R=new T3.WebGLRenderer({antialias:true});R.setSize(852,480,false);R.setClearColor(0);
+const cam=new T3.PerspectiveCamera(34,852/480,1,200);cam.position.set(0,10,25);cam.lookAt(0,3.6,0);
+const mat=(color,o={})=>new T3.MeshStandardMaterial(Object.assign({color,roughness:.28,metalness:.05},o));
+function add(g,geo,m,y=0,x=0,z=0){const o=new T3.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o}
+const tri=r=>[0,1,2].map(i=>[Math.cos(i*TAU/3)*r,0,Math.sin(i*TAU/3)*r]);
+const pick=(a,i)=>a[i%a.length];
+function capsule(c1,c2){const g=new T3.Group();[[c1,1],[c2,-1]].forEach(([c,s])=>{const m=mat(c);add(g,new T3.CylinderGeometry(.56,.56,.65,24,1,true),m,s*.325);const h=add(g,new T3.SphereGeometry(.56,24,12,0,TAU,0,Math.PI/2),m,s*.65);if(s<0)h.rotation.x=Math.PI});return g}
+const lathe=(pts,m)=>{const g=new T3.Group();add(g,new T3.LatheGeometry(pts.map(p=>new T3.Vector2(...p)),32),m);return g};
+// name, collision points, radius, count, mesh maker
+const cap=[[0,-.62,0],[0,.62,0]],D=[
+["Red and white capsules",cap,.56,80,()=>capsule(0xe31b17,0xf4f1ec)],
+["Mixed capsules",cap,.56,80,i=>capsule(pick([0x1668d8,0x16a26a,0xf2a900,0x8b3fd1],i),pick([0xf4f1ec,0xffd84d,0x9fd8ff],i))],
+["White tablets",tri(.6),.34,100,()=>{const g=lathe([[0,-.3],[.75,-.27],[.95,-.14],[.95,.14],[.75,.27],[0,.3]],mat(0xf3f1ea,{roughness:.65}));add(g,new T3.BoxGeometry(1.5,.03,.08),mat(0xbab7ae),.3);return g}],
+["Amber softgels",[[0,-.35,0],[0,.35,0]],.6,85,()=>{const g=new T3.Group();add(g,new T3.SphereGeometry(.62,28,20),mat(0xffa410,{roughness:.08,transparent:true,opacity:.82,emissive:0x552500})).scale.y=1.55;return g}],
+["Vitamin gummies",[[0,-.2,0],[0,.2,0]],.7,70,i=>{const g=new T3.Group();add(g,new T3.IcosahedronGeometry(.8,1),mat(pick([0xff3b55,0xff8c1a,0x8fd12a,0xa943d6],i),{roughness:.45,flatShading:true}));return g}],
+["Gold coins",tri(.65),.32,110,()=>{const m=mat(0xf2b824,{metalness:.55,roughness:.25,emissive:0x3a2400}),g=lathe([[0,-.14],[1,-.14],[1,.14],[0,.14]],m);for(const y of [-.15,.15]){add(g,new T3.TorusGeometry(.82,.07,8,36),m,y).rotation.x=Math.PI/2;add(g,new T3.CylinderGeometry(.38,.38,.05,6),m,y)}return g}],
+["Rolling dice",[[.34,.34,.34],[-.34,-.34,.34],[-.34,.34,-.34],[.34,-.34,-.34]],.46,55,i=>{const g=new T3.Group(),m=mat(i%2?0xf6f3ec:0xd3142f),p=mat(i%2?0x111111:0xffffff);add(g,new T3.BoxGeometry(1.4,1.4,1.4),m);
+[[0],[1,2],[0,1,2],[1,2,3,4],[0,1,2,3,4],[1,2,3,4,5,6]].forEach((f,n)=>{const face=new T3.Group();for(const k of f){const [x,z]=[[0,0],[-1,-1],[1,1],[-1,1],[1,-1],[-1,0],[1,0]][k];add(face,new T3.SphereGeometry(.13,10,8),p,.69,x*.38,z*.38).scale.y=.3}face.rotation.set(...[[0,0,0],[Math.PI/2,0,0],[0,0,Math.PI/2],[0,0,-Math.PI/2],[-Math.PI/2,0,0],[Math.PI,0,0]][n]);g.add(face)});return g}],
+["Glass marbles",[[0,0,0]],.72,85,i=>{const g=new T3.Group(),c=pick([0x1fb6ff,0xff3d8a,0x35d07f,0xffc21f,0x8b6bff],i);add(g,new T3.SphereGeometry(.72,32,24),mat(c,{roughness:.04,transparent:true,opacity:.62}));add(g,new T3.TorusKnotGeometry(.25,.09,48,8),mat(0xffffff,{emissive:c}));return g}],
+["Candy rings",tri(.65),.36,90,i=>{const g=new T3.Group();add(g,new T3.TorusGeometry(.68,.33,16,32),mat(pick([0xff5fa2,0x35c9ff,0xffd12e,0x7ee04f,0xff7a2f],i))).rotation.x=Math.PI/2;return g}],
+["Cut gemstones",tri(.45),.48,90,i=>{const g=new T3.Group(),c=pick([0x1446ff,0xe0103f,0x07b36b,0xb02cff,0xd9f4ff],i);add(g,new T3.OctahedronGeometry(.9,0),mat(c,{roughness:.05,metalness:.4,flatShading:true,emissive:c,emissiveIntensity:.18})).scale.y=.75;return g}]];
+// Verlet physics: each object is a rigid cluster of spheres, baked once so it replays and records identically
+function* bake(n,c){const [,pts,r,count]=D[n];let seed=n*97+5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const k=pts.length,N=count*k,
+p=new Float32Array(N*3),o=new Float32Array(N*3),out=new Float32Array(FR*N*3),born=[],links=[];
+Object.assign(c,{out,born,N,k});
+for(let b=0;b<count;b++){born[b]=Math.floor(b*330/count);const c=[(rnd()-.5)*10,13+rnd()*3,(rnd()-.5)*6],q=new T3.Quaternion().setFromEuler(new T3.Euler(rnd()*6,rnd()*6,rnd()*6)),v=[(rnd()-.5)*.05,-.08,(rnd()-.5)*.05],spin=V3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(.12);
+pts.forEach((a,j)=>{const l=V3(...a).applyQuaternion(q),w=spin.clone().cross(l),i=(b*k+j)*3;[l.x,l.y,l.z].forEach((x,d)=>{p[i+d]=c[d]+x;o[i+d]=p[i+d]-v[d]-w.getComponent(d)})});
+for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)links.push([b,b*k+i,b*k+j,V3(...pts[i]).distanceTo(V3(...pts[j]))])}
+const push=(i,j,len,only)=>{const a=i*3,b=j*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],q=x*x+y*y+z*z;if(only&&q>=len*len)return;const d=Math.sqrt(q)||.001,f=(d-len)/d*(only?.4:.5);p[a]+=x*f;p[a+1]+=y*f;p[a+2]+=z*f;p[b]-=x*f;p[b+1]-=y*f;p[b+2]-=z*f};
+for(let t=0;t<FR;t++){let live=0;while(live<count&&born[live]<=t)live++;const M=live*k;
+for(let i=0;i<M*3;i++){const v=(p[i]-o[i])*.992;o[i]=p[i];p[i]+=v-(i%3===1?.011:0)}
+for(let it=0;it<4;it++){for(let i=0;i<M;i++)for(let j=(Math.floor(i/k)+1)*k;j<M;j++)push(i,j,r*2,true);
+for(const [b,i,j,len] of links)if(b<live)push(i,j,len);
+for(let i=0;i<M;i++){const a=i*3;if(p[a+1]<r){p[a+1]=r;o[a]+=(p[a]-o[a])*.12;o[a+2]+=(p[a+2]-o[a+2])*.12}
+for(const [d,m] of [[0,11],[2,6]])if(Math.abs(p[a+d])>m)p[a+d]=Math.sign(p[a+d])*m}}
+out.set(p,t*N*3);c.done=t+1;if(t%3===2)yield}}
+const basis=v=>{const a=v[1].clone().sub(v[0]).normalize(),c=a.clone().cross(v[2].clone().sub(v[0])).normalize();return new T3.Quaternion().setFromRotationMatrix(new T3.Matrix4().makeBasis(a,c.clone().cross(a),c))};
+const cache=[];
+function build(n){const [,pts,,count,make]=D[n],scene=new T3.Scene();scene.add(new T3.HemisphereLight(0xffffff,0x302830,.8));
+for(const [x,y,z,i] of [[-8,15,12,.75],[12,6,-6,.45]]){const l=new T3.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+const meshes=[...Array(count)].map((_,i)=>{const m=make(i);scene.add(m);return m});
+const inv=pts.length>2?basis(pts.map(a=>V3(...a))).invert():null;const c=cache[n]={scene,meshes,inv,done:0};c.gen=bake(n,c);c.gen.next();return c}
+function draw(g,n,time,budget=12){const c=cache[n]||build(n),want=Math.floor((time%10)*60)%FR,end=performance.now()+budget;
+while(c.done<=want&&performance.now()<end)c.gen.next();
+const t=Math.min(want,c.done-1),{out,k,N}=c;
+c.meshes.forEach((m,b)=>{m.visible=t>=c.born[b];if(!m.visible)return;const v=[];for(let j=0;j<k;j++)v.push(V3().fromArray(out,(t*N+b*k+j)*3));
+m.position.set(0,0,0);v.forEach(a=>m.position.add(a));m.position.divideScalar(k);
+if(k===2)m.quaternion.setFromUnitVectors(V3(0,1,0),v[1].sub(v[0]).normalize());else if(k>2)m.quaternion.copy(basis(v).multiply(c.inv))});
+R.render(c.scene,cam);g.drawImage(R.domElement,0,0,g.canvas.width,g.canvas.height)}
+const $=id=>document.getElementById(id),views=[];let T=0,last=0,busy=false,dl=null,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const label=()=>$("pause").textContent=paused?"Play":"Pause";label();$("pause").onclick=()=>{paused=!paused;label()};
+D.forEach(([name],i)=>{const f=document.createElement("figure");f.innerHTML=`<canvas width="852" height="480" role="img" aria-label="${name}"></canvas><figcaption>${name}<button hidden>Save video</button></figcaption>`;$("grid").append(f);const b=f.querySelector("button");b.onclick=()=>record(i);views.push({g:f.querySelector("canvas").getContext("2d"),b})});
+async function record(i){
+if(busy)return;busy=true;views.forEach(v=>v.b.disabled=true);$("msg").textContent=`Recording ${D[i][0]}, about 10 seconds. Keep this tab open.`;
+try{const c=document.createElement("canvas");c.width=852;c.height=480;const g=c.getContext("2d");draw(g,i,9.99,1e9);draw(g,i,0);
+const type=["video/mp4","video/webm"].find(x=>MediaRecorder.isTypeSupported(x)),r=new MediaRecorder(c.captureStream(60),{mimeType:type,videoBitsPerSecond:6e6}),parts=[];
+r.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>r.onstop=ok);r.start();const t0=performance.now();
+await new Promise(ok=>{const tick=()=>{const t=(performance.now()-t0)/1000;draw(g,i,Math.min(t,9.99));t<10?requestAnimationFrame(tick):ok()};tick()});
+r.stop();await done;await dl.save({filename:`drop-${i+1}.${type.split("/")[1]}`,data:new Blob(parts,{type})});$("msg").textContent="Video saved."}
+catch(e){$("msg").textContent="The video was not saved. Try again, or screen-record it."}
+busy=false;views.forEach(v=>v.b.disabled=false)}
+(async()=>{try{dl=await window.claude?.use("downloads")}catch(e){}if(dl)views.forEach(v=>v.b.hidden=false)})();
+function loop(now){if(!paused&&last)T+=Math.min(.05,(now-last)/1000);last=now;views.forEach((v,i)=>{const r=v.g.canvas.getBoundingClientRect();if(!busy&&r.bottom>0&&r.top<innerHeight)draw(v.g,i,paused&&!T?8:T)});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=views[j].g.canvas;R.setSize(ww,hh,false);cam.aspect=ww/hh;cam.updateProjectionMatrix();cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;draw(views[j].g,j,z,60000);};};
+</script></body></html>

@@ -1,0 +1,100 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><title>Fireball loops with mattes</title>
+<meta name="claude:search" content="Ten animated fireball and energy comet effects on black, each with 10 seconds of colour followed by 10 seconds of white matte. Pick an effect and record it as a 20 second 1080p video for compositing.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+body{margin:0;background:#000;color:#f2e9e0;font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:16/9}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:16px 0}
+button{font:inherit;color:inherit;background:none;border:1px solid #333;border-radius:4px;padding:10px;cursor:pointer}
+button[aria-pressed=true]{border-color:currentColor}
+button:disabled{opacity:.4}
+</style>
+<main>
+<canvas width="1920" height="1080" aria-label="Animated fireball"></canvas>
+<nav></nav>
+<button id="rec">Record this effect (20 s)</button> <button id="save" hidden>Save video</button>
+<p id="msg" role="status"></p>
+</main>
+<script>
+// name, outer, middle, core
+const L=[['Classic fireball','8a1500','ff7a00','ffe27a'],['Blue plasma','061a8a','1590ff','d8fbff'],['Toxic comet','0a4a12','3ee01c','eaffb0'],['Void bolt','2a0566','a62bff','ffd6ff'],['Frost comet','1b4d70','7fd8ff','ffffff'],['Falling meteor','6a0d00','ff4d00','ffd35a'],['Twin spirits','8a0030','ff2f7d','ffd1a0'],['Dragon breath','7a1000','ff6200','fff09a'],['Orbiting flame','7a2a00','ffa000','fff4c0'],['Rising phoenix','5a0030','ff5a1f','ffe9a8']];
+const cv=document.querySelector('canvas'),gl=cv.getContext('webgl'),msg=document.getElementById('msg');
+const fs=`
+precision highp float;uniform float t,m,matte;uniform vec3 A,B,C;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+7.3;a*=.5;}return v;}
+mat2 R(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+// head at the origin, tail towards -x
+vec2 comet(vec2 p,float r,float len,float s,float seed){
+ vec2 q=p*3.6+vec2(s*7.,seed);
+ vec2 w=vec2(fbm(q),fbm(q+4.7))-.5;
+ float back=clamp(-p.x/len,0.,1.);
+ p+=w*(.16+.5*back)*r*2.4;
+ float rad=r*(1.-.65*back);
+ if(m==7.){back=clamp(-p.x/len,0.,1.);rad=r*(.15+1.15*back)*smoothstep(1.15,.75,back);}
+ float d=length(vec2(max(p.x,0.)+max(-p.x-len,0.),p.y))/max(rad,.001);
+ float det=fbm(p*9.+vec2(s*16.,seed)+w*2.);
+ float a=smoothstep(1.25,.55,d+(det-.5)*1.5+back*back*.7);
+ float heat=a*clamp(1.15-back*.9-d*.35+(det-.5)*1.8,0.,1.);
+ return vec2(a,heat);}
+vec2 scene(vec2 p,float s){
+ float a=s*6.28318;
+ if(m==5.){p=R(.6)*(p-vec2(.35,-.28));}
+ else if(m==9.){p=R(-1.5708)*(p-vec2(0,.35));}
+ else if(m==8.){float ang=atan(p.y,p.x),d=mod(ang-a*3.,6.28318);
+  return comet(vec2((d>.7?d-6.28318:d)*.65,length(p)-.65),.19,2.3,s,3.);}
+ else if(m==7.){p-=vec2(.95,0);return comet(p,.34,2.1,s*1.6,9.);}
+ else p-=vec2(.75+.03*sin(a*7.),.025*sin(a*11.));
+ if(m==6.){float o=.24*sin(p.x*3.+a*5.)*smoothstep(0.,-.5,p.x),o2=.24*cos(a*5.);
+  vec2 u=comet(p-vec2(0,o+o2*(1.+p.x*.3)),.17,1.7,s,1.),v=comet(p+vec2(0,o+o2*(1.+p.x*.3)),.17,1.7,s,21.);return max(u,v);}
+ return comet(p,m==2.?.25:.3,m==4.?2.1:1.6,s*(m==3.?.7:1.),m*11.);}
+void main(){
+ vec2 p=(gl_FragCoord.xy-vec2(1920,1080))/1080.;
+ float s=t,k=smoothstep(.85,1.,s);
+ vec2 f=scene(p,s);if(k>0.)f=mix(f,scene(p,s-1.),k);
+ float glow=exp(-5.*length((p-vec2(.6,0))*vec2(.55,1.6)))*(m<5.||m==6.?1.:0.);
+ vec2 g=p*22.+vec2(s*220.,0),id=floor(g);
+ float spark=step(.985,h(id))*smoothstep(.22,.05,length(fract(g)-.5))*smoothstep(.55,.12,abs(scene(p*.82,s).x-.15)+.2)*step(.02,scene(p*.78,s).x);
+ if(matte>.5){gl_FragColor=vec4(vec3(clamp(f.x*1.5+spark,0.,1.)),1);return;}
+ vec3 c=mix(A,B,smoothstep(.05,.55,f.y));c=mix(c,C,smoothstep(.55,.95,f.y));
+ vec3 smoke=vec3(.09)*fbm(p*5.+s*9.);
+ c=mix(smoke,c*1.15,smoothstep(.02,.4,f.y))*f.x;
+ gl_FragColor=vec4(c+B*glow*.22+C*spark,1);}`;
+if(!gl){msg.textContent='This browser can’t run WebGL, so the effects can’t play here.';}else{
+const pr=gl.createProgram();
+for(const[k,s]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))msg.textContent=gl.getShaderInfoLog(h);gl.attachShader(pr,h);}
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const u=x=>gl.getUniformLocation(pr,x),rgb=x=>[0,2,4].map(i=>parseInt(x.substr(i,2),16)/255);
+let cur=0,t0=performance.now(),file=null,dl=null;
+const nav=document.querySelector('nav'),rec=document.getElementById('rec'),save=document.getElementById('save');
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');pick(j);cc.width=ww;cc.height=hh;gl.viewport(0,0,ww,hh);
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*20;draw(t0+z*1000);};};
+function pick(n){cur=n;t0=performance.now();[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',n==j));}
+L.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l[0];b.onclick=()=>pick(i);nav.append(b);});
+function draw(now){
+ const s=(now-t0)/10000%2;
+ gl.uniform1f(u('t'),s%1);gl.uniform1f(u('matte'),s>=1?1:0);gl.uniform1f(u('m'),cur);
+ ['A','B','C'].forEach((k,i)=>gl.uniform3fv(u(k),rgb(L[cur][i+1])));
+ gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);}
+pick(0);requestAnimationFrame(draw);
+window.claude?.use?.('downloads').then(x=>dl=x);
+rec.onclick=()=>{
+ if(!window.MediaRecorder||!cv.captureStream){msg.textContent='Recording isn’t supported in this browser. Try desktop Chrome.';return;}
+ const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),parts=[],name=L[cur][0];
+ const mr=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:16e6});
+ mr.ondataavailable=e=>parts.push(e.data);
+ mr.onstop=()=>{file={data:new Blob(parts,{type}),filename:name.toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm')};
+  [...nav.children,rec].forEach(b=>b.disabled=false);save.hidden=false;msg.textContent=name+' is recorded. Press “Save video”.';};
+ [...nav.children,rec].forEach(b=>b.disabled=true);save.hidden=true;msg.textContent='Recording. Keep this tab open and visible.';
+ t0=performance.now();mr.start();setTimeout(()=>mr.stop(),20000);};
+save.onclick=async()=>{
+ try{if(dl)await dl.save(file);else{const a=document.createElement('a');a.href=URL.createObjectURL(file.data);a.download=file.filename;a.click();}}
+ catch(e){msg.textContent='The video wasn’t saved. Press “Save video” to try again.';}};
+}
+</script>

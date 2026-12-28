@@ -1,0 +1,58 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Podcast Wave Loops</title>
+<meta name="claude:search" content="Ten animated podcast and voice recording backgrounds on black, with microphones, headphones and audio waveforms that loop every ten seconds. Tap one to view it large.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#121216;--ink:#f4f4f6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+figure{margin:0;cursor:pointer}canvas{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+figcaption{padding:6px 2px}
+#big{position:fixed;inset:0;background:#000;display:none;place-items:center;z-index:9}
+#big canvas{width:min(100vw,177vh);border-radius:0}
+</style>
+<h2>Podcast Wave Loops</h2><p>Tap a video to view it large. Tap again to close.</p>
+<main></main><div id="big"><canvas width="1920" height="1080"></canvas></div>
+<script>
+const TAU=Math.PI*2;
+let c,w;
+// voice-like level, seamless because every speed is a whole number
+const A=i=>{const v=Math.sin(i*1.7+w*7)*Math.sin(i*.53-w*11)+.5*Math.sin(i*.91+w*17),talk=.65+.35*Math.sin(w*3+i*.11);return .08+Math.min(1,Math.abs(v))*talk};
+function box(x,y,W,H,f,r=Math.min(W,H)/2){c.beginPath();c.roundRect(x,y,W,H,r);c.fillStyle=f;c.fill()}
+function circ(x,y,r,f){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=f;c.fill()}
+function arc(x,y,r,a,b,col,q){c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=col;c.lineWidth=q;c.lineCap='round';c.stroke()}
+function path(f,col,q){c.beginPath();for(let x=-760;x<=760;x+=8)c.lineTo(x,f(x));c.strokeStyle=col;c.lineWidth=q;c.stroke()}
+function stand(col,y){arc(0,y,100,0,Math.PI,col,18);box(-12,y+95,24,65,col,2);box(-70,y+150,140,26,col,4)}
+const I={
+retro(col){box(-68,-160,136,230,col);for(let y=-105;y<30;y+=32){box(-70,y,52,10,'#000');box(18,y,52,10,'#000')}stand(col,-10)},
+studio(col){box(-62,-170,124,220,col,32);box(-64,-45,128,14,'#000');for(let x=-32;x<40;x+=32)box(x,-145,10,75,'#000');stand(col,-15)},
+hand(col){c.save();c.rotate(.55);circ(0,-100,76,col);box(-78,-105,156,14,'#000');c.beginPath();[[-46,-30],[46,-30],[24,170],[-24,170]].forEach(p=>c.lineTo(...p));c.fillStyle=col;c.fill();box(-10,20,20,55,'#000');c.restore()},
+phones(col){arc(0,0,135,Math.PI,TAU,col,30);[-1,1].forEach(s=>box(s*135-35,-20,70,130,col,30));c.save();c.scale(.5,.5);this.retro(col);c.restore()}
+};
+const bars=(col,n,step,q,gap,hgt,up)=>{for(const s of[-1,1])for(let i=0;i<n;i++){const h=A(i*s+40)*hgt,x=s*(gap+i*step)-q/2;box(x,up?150-h:-h/2,q,Math.max(q,h),typeof col=='function'?col(i):col)}};
+const V=[
+['Classic Studio',()=>{bars('#fff',24,24,12,170,170);I.retro('#fff')}],
+['Dot Matrix',()=>{for(const s of[-1,1])for(let i=0;i<20;i++){const n=Math.round(A(i*s+9)*5);for(let k=-n;k<=n;k++)circ(s*(210+i*30),k*27,9,'#fff')}I.phones('#fff')}],
+['Neon Threads',()=>{['#3ef2ff','#ff4fd8','#8b7bff'].forEach((col,k)=>{c.shadowColor=col;c.shadowBlur=25;path(x=>Math.sin(x/(45+k*14)+w*(5+k*2))*130*Math.exp(-x*x/250000)*(.6+.4*Math.sin(w*3+k*2)),col,6)});c.shadowBlur=0;box(-115,-185,230,380,'#000');I.studio('#fff')}],
+['Radial Pulse',()=>{for(let i=0;i<72;i++){c.save();c.rotate(i*TAU/72);box(-6,-290-A(i)*130,12,A(i)*130+10,`hsl(${190+60*Math.sin(i*TAU/72)} 100% 68%)`);c.restore()}I.retro('#fff')}],
+['On Air Rings',()=>{for(let k=0;k<4;k++){const p=(w/TAU*5+k/4)%1;c.globalAlpha=1-p;for(const a of[0,Math.PI])arc(0,-20,150+p*500,a-.6,a+.6,'#ff4b55',14)}c.globalAlpha=1;I.hand('#fff');circ(-150,-360,18+4*Math.sin(w*10),'#ff4b55');c.fillStyle='#fff';c.font='bold 54px system-ui';c.fillText('ON AIR',-105,-341)}],
+['Pixel Equalizer',()=>{for(const s of[-1,1])for(let i=0;i<14;i++){const n=1+Math.round(A(i*s+3)*9);for(let k=0;k<n;k++)box(s*(200+i*42)-16,150-k*30,32,22,k>7?'#ff5964':k>4?'#ffd23f':'#4ee39a',3)}I.studio('#fff')}],
+['Liquid Voice',()=>{const g=c.createLinearGradient(-760,0,760,0);g.addColorStop(0,'#7b5cff');g.addColorStop(.5,'#ff5fa2');g.addColorStop(1,'#ffb347');for(let k=0;k<3;k++){const f=x=>(30+110*Math.abs(Math.sin(x/130+w*(3+k)+k)*Math.sin(x/310-w*2)))*(1-x*x/600000);c.beginPath();for(let x=-760;x<=760;x+=8)c.lineTo(x,-f(x));for(let x=760;x>=-760;x-=8)c.lineTo(x,f(x));c.globalAlpha=.45;c.fillStyle=g;c.fill()}c.globalAlpha=1;circ(0,0,230,'#000');I.phones('#fff')}],
+['Particle Speech',()=>{for(let i=0;i<700;i++){const x=(i*137.5)%1520-760,r=Math.sin(i*12.9),h=A(Math.floor((x+760)/45))*190;if(Math.abs(x)>150)circ(x,h*r*Math.sin(w*4+i),2+Math.abs(r)*4,i%5?'#fff':'#5fd4ff')}I.studio('#fff')}],
+['Gold Signature',()=>{bars(i=>`hsl(43 85% ${75-i*1.6}%)`,30,19,7,180,240);arc(0,0,158,0,TAU,'#d9ae4f',5);arc(0,0,172,w*2,w*2+1.8,'#ffe29a',9);c.save();c.scale(.68,.68);I.retro('#ffe29a');c.restore()}],
+['Two Hosts',()=>{for(const s of[-1,1]){const on=Math.max(0,s*Math.sin(w*2)),col=s<0?'#56e0c8':'#ff8a5c';for(let i=0;i<15;i++){const h=12+A(i+s*20)*220*on;box(s*(70+i*26)-8,-h/2,16,h,col)}c.save();c.translate(s*620,0);c.scale(.9+on*.15,.9+on*.15);I[s<0?'retro':'hand'](col);c.restore()}}]
+];
+function draw(x,n,u){c=x;w=u*TAU;c.fillStyle='#000';c.fillRect(0,0,1920,1080);c.save();c.translate(960,540);V[n][1]();c.restore()}
+const main=document.querySelector('main'),big=document.querySelector('#big'),bc=big.firstChild.getContext('2d'),list=[];let open=-1;
+V.forEach((v,i)=>{const f=document.createElement('figure');f.innerHTML=`<canvas width="640" height="360"></canvas><figcaption>${i+1}. ${v[0]}</figcaption>`;main.append(f);
+ const x=f.firstChild.getContext('2d');x.scale(1/3,1/3);const o={x,on:i<4};list.push(o);
+ if(window.IntersectionObserver)new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(f);else o.on=true;
+ f.onclick=()=>{open=i;big.style.display='grid'}});
+big.onclick=()=>{open=-1;big.style.display='none'};
+function tick(ms){const u=(ms/10000)%1;if(open>=0)draw(bc,open,u);else list.forEach((o,i)=>o.on&&draw(o.x,i,u));requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=list[j].x.canvas;;cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();draw(list[j].x,j,u);gg.restore();};};
+</script>

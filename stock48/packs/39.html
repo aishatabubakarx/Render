@@ -1,0 +1,85 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten crowd silhouettes</title>
+<meta name="claude:search" content="Three looping animations of people in silhouette: one person standing out, a crowd forming an arrow and a walk into the light.">
+<style>
+:root{--bg:#f1f1f3;--ink:#141416;--line:#c2c2c8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131316;--ink:#ededf0;--line:#3b3b42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131316;--ink:#ededf0;--line:#3b3b42;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+#s{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#000}
+nav{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;padding:6px 14px;cursor:pointer}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#g button{padding:0 0 4px;border:2px solid transparent}
+#g button[aria-pressed=true]{border-color:#e0342c}
+#g canvas{width:100%;display:block;margin-bottom:4px}
+</style></head><body><main>
+<h1>Three crowd silhouettes</h1>
+<canvas id="s" width="1280" height="720"></canvas>
+<nav><button id="p">Pause</button><button id="a" aria-pressed="true">Play all: on</button><button id="f">Full screen</button></nav>
+<div id="g"></div>
+</main><script>
+const D=10,TAU=Math.PI*2,$=id=>document.getElementById(id),cv=$('s'),x=cv.getContext('2d');
+let t=0;
+const r=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+const cl=v=>Math.max(0,Math.min(1,v)),ez=v=>{v=cl(v);return v*v*(3-2*v)},w=n=>TAU*n*t/D,mod=(a,n)=>((a%n)+n)%n;
+function bg(a,b=a){const g=x.createLinearGradient(0,0,0,720);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1280,720)}
+function circ(X,Y,R){x.beginPath();x.arc(X,Y,R,0,TAU);x.fill()}
+function limb(a,b,c,wd){x.lineWidth=wd;x.beginPath();x.moveTo(...a);x.quadraticCurveTo(...b,...c);x.stroke()}
+function poly(p){x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath();x.fill()}
+/* one figure, 100 units tall, feet at 0,0 */
+function figure(i,ph,side,run){
+ const s=Math.sin(ph),k=r(i+3),W=9+r(i+5)*5,fem=k<.45,bob=-Math.abs(Math.cos(ph))*(run?5:2)*(ph?1:0);
+ x.lineCap=x.lineJoin='round';
+ [1,-1].forEach(d=>{const lift=Math.max(0,s*d);
+  if(side){const f=s*d*(run?30:19),up=Math.max(0,Math.cos(ph)*d)*(run?22:8);limb([0,-48+bob],[f*.5+(run?9:4),-25-up/2],[f,-3-up],7.5)}
+  else limb([d*5,-48+bob],[d*6,-25-lift*3],[d*6,-3-lift*8],7.5)});
+ x.save();x.translate(run?6:0,bob);x.rotate(run?.18:0);
+ const b=side?.7:1;
+ poly([[-W*b,-79],[-W*b*.6,-83],[W*b*.6,-83],[W*b,-79],[W*b*.65,-47],[-W*b*.65,-47]]);
+ if(fem)poly([[-7*b,-55],[7*b,-55],[12*b,-32],[-12*b,-32]]);
+ [1,-1].forEach(d=>{const a=side?-s*d*(run?22:13):d*(W+3+Math.abs(s)*2);limb([side?0:d*(W-1),-77],[side?a*.3-(run?8:0):d*(W+4),-62],[a,run?-63:-47+(side?0:s*d*3)],4.6)});
+ circ(1,-91,7.3);x.fillRect(-2.5,-86,5,5);
+ const h=r(i+11);if(fem){circ(-1,-92,8.6);if(h<.5)poly([[-9,-92],[7,-92],[side?-3:10,-76],[-11,-77]])}
+ else if(h<.22){x.fillRect(-12,-97,26,3);x.fillRect(-6,-104,14,8)}
+ if(r(i+17)<.25)x.fillRect(side?-13:W+2,-52,11,14);
+ x.restore()}
+function P(i,X,Y,h,o={}){x.save();x.translate(X,Y);if(o.m)x.transform(...o.m);x.scale(h/100*(o.dir||1),h/100);
+ x.fillStyle=x.strokeStyle=o.c||'#000';figure(i,o.still?0:w(o.run?17:9)+r(i)*TAU,o.side,o.run);x.restore()}
+/* side-walking stream, loops every D */
+function stream(n,Y,h,dir,laps,o={},seed=0,fn){for(let i=0;i<n;i++){const k=seed+i,X=mod(i*1600/n+r(k+40)*40+dir*t/D*1600*laps,1600)-160,H=h*(.86+r(k+2)*.24);
+ if(fn)fn(k,X,Y,H);P(k,X,Y+r(k+8)*14,H,{side:1,dir,...o})}}
+function approach(n,o={},far=390,depth=300,away){const a=[];for(let i=0;i<n;i++)a.push({i,z:mod(r(i+60)+(away?-1:1)*t/D,1),l:r(i+90)});
+ a.sort((p,q)=>p.z-q.z).forEach(p=>{const s=.35+p.z*p.z*1.6;x.globalAlpha=cl(p.z*6)*cl((1-p.z)*8);P(p.i,640+(p.l-.5)*1500*(.5+p.z*.8),far+p.z*p.z*depth,200*s*(.9+r(p.i)*.2),o)});x.globalAlpha=1}
+const S=[
+['Coming forward',0,()=>{bg('#f2f2f2','#fff');approach(110)}],
+['Crossing streams',0,()=>{bg('#fff','#e6e6e9');stream(22,390,190,-1,1,{c:'#b9b9bf'},100);stream(18,510,260,1,1,{c:'#6b6b73'},200);stream(13,690,370,-1,2,{},300)}],
+['Sunset procession',0,()=>{bg('#3b1d5e','#ffb04a');x.fillStyle='#ffe29a';circ(640,520,190);x.fillStyle='#1a0b16';x.beginPath();x.moveTo(0,720);for(let X=0;X<=1280;X+=40)x.lineTo(X,575+Math.sin(X*.006)*18);x.lineTo(1280,720);x.fill();stream(19,575,200,1,1,{c:'#1a0b16'})}],
+['Long shadows',0,()=>{bg('#e9dcc3','#d8c29c');stream(11,470,260,1,1,{c:'#201a16'},30,(k,X,Y,H)=>P(k,X,Y+r(k+8)*14,H,{side:1,c:'#6b573c55',m:[1,0,-1.5,-.7,0,0]}))}],
+['Mirror floor',0,()=>{bg('#bfe3f2','#eaf8ff');x.fillStyle='#7fb6d1';x.fillRect(0,500,1280,220);stream(16,500,310,-1,1,{c:'#0c2a44'},50,(k,X,Y,H)=>P(k,X,Y+r(k+8)*14,H,{side:1,dir:-1,c:'#0c2a4440',m:[1,0,0,-.7,Math.sin(w(6)+k)*3,0]}))}],
+['One stands out',0,()=>{bg('#f6f6f6');stream(20,470,250,1,1,{c:'#9a9a9a'},400);P(3,640,590,340,{still:1,c:'#e0342c'});stream(9,790,400,-1,1,{c:'#2a2a2a'},500)}],
+['Arrow formation',1,()=>{bg('#fff','#ececf0');const a=[];for(let row=0;row<9;row++)for(let c=0;c<17;c++){const X=240+c*50,Y=200+row*52,inHead=c>=9&&Math.abs(row-4)<=(16-c)*.62,shaft=c<9&&Math.abs(row-4)<=1;if(inHead||shaft)a.push([X,Y])}
+ a.forEach(([X,Y],i)=>{const u=ez((t-r(i)*2)/4.5),q=r(i+5)*TAU;P(i,X+Math.cos(q)*900*(1-u),Y+40+Math.sin(q)*620*(1-u),74,{still:u>=1,c:i%11==0?'#e0342c':'#111'})})}],
+['Night city',0,()=>{bg('#060a1e','#1d2b5c');for(let i=0;i<22;i++){const X=i*62-20,h=150+r(i)*300;x.fillStyle='#10183a';x.fillRect(X,520-h,56,h);for(let j=0;j<h/30-1;j++)for(let c=0;c<3;c++)if(r(i*50+j*3+c)>.6){x.fillStyle='#ffd88a';x.fillRect(X+8+c*16,532-h+j*30,8,12)}}
+ x.fillStyle='#ff4fa8';x.fillRect(0,520,1280,5);x.fillStyle='#0a0f26';x.fillRect(0,525,1280,200);stream(18,640,270,1,1,{c:'#38d6ff'},600,(k,X,Y,H)=>P(k,X+4,Y+r(k+8)*14,H,{side:1,c:'#ff4fa8'}));stream(18,640,270,1,1,{c:'#02040d'},600)}],
+['Morning runners',0,()=>{bg('#c8f0dc','#f6fff9');for(let i=0;i<20;i++){x.fillStyle='#57ad8655';x.fillRect(mod(r(i)*1500-t/D*4500,1500)-100,150+r(i+9)*480,90+r(i+2)*130,4)}
+ x.fillStyle='#c96f4a';x.fillRect(0,570,1280,150);stream(9,590,250,1,1,{run:1,c:'#2f5a4a'},700);stream(6,670,340,1,2,{run:1,c:'#0d1f19'},800)}],
+['Into the light',0,()=>{bg('#000');const g=x.createRadialGradient(640,330,10,640,330,620);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffe9b8');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,1280,720);approach(75,{c:'#070503'},370,370,1)}]].filter(s=>['One stands out','Arrow formation','Into the light'].includes(s[0]));
+let cur=0,last,all=true,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;const btns=[];
+function draw(){S[cur][2]();if(S[cur][1]&&playing){x.fillStyle=`rgba(255,255,255,${1-cl(Math.min(t*3,(D-t)*2))})`;x.fillRect(0,0,1280,720)}}
+function pick(i){cur=i;t=playing?0:7;btns.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));draw()}
+function loop(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+ if(playing){t+=dt;if(t>=D){if(all)pick((cur+1)%S.length);else t=0}draw()}requestAnimationFrame(loop)}
+$('p').onclick=()=>{playing=!playing;$('p').textContent=playing?'Pause':'Play'};
+$('a').onclick=()=>{all=!all;$('a').textContent='Play all: '+(all?'on':'off');$('a').setAttribute('aria-pressed',all)};
+$('f').onclick=()=>cv.requestFullscreen&&cv.requestFullscreen();
+S.forEach((s,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=320;c.height=180;t=7;s[2]();c.getContext('2d').drawImage(cv,0,0,320,180);b.append(c,s[0]);b.onclick=()=>pick(i);$('g').append(b);btns.push(b)});
+if(!playing)$('p').textContent='Play';pick(0);requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=cv;pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();t=z;draw();gg.restore();};};
+</script></body></html>

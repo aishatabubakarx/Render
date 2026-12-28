@@ -1,0 +1,135 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><title>Gilded Loops: ten sparkle videos</title>
+<meta name="claude:search" content="Ten looping sparkle motion graphics on black, including light swags, a bead curtain, fireworks, bokeh and a light tree. Pick a clip to watch it and record it as a 15-second video file. Festive particle overlays in stock-footage style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+:root{--bg:#f6f4f6;--ink:#1a141c;--mute:#655c69;--line:#d6d0d9;--gold:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0a0f;--ink:#f3eadb;--mute:#a497a0;--line:#2c252f;--gold:#ffc869;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0a0f;--ink:#f3eadb;--mute:#a497a0;--line:#2c252f;--gold:#ffc869;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0}
+h1{font-size:2rem;margin-bottom:16px}h2{font-size:1.4rem;margin-right:auto}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#070508}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);padding:9px 16px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#rec{border-color:var(--gold);color:var(--gold)}
+#msg{color:var(--mute);min-height:1.5em;margin:0 0 16px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+#list button{padding:0;text-align:left;border-width:0 0 2px;border-color:transparent}
+#list button[aria-pressed="true"]{border-color:var(--gold)}
+#list span{display:block;padding:6px 0}
+</style>
+<main>
+<h1>Gilded Loops</h1>
+<canvas id="stage" width="1920" height="1080" aria-label="Selected animation"></canvas>
+<div class="bar"><h2 id="name"></h2><button id="pause">Pause</button><button id="full">Full screen</button><button id="rec">Record 15 s video</button></div>
+<p id="msg" role="status">Each clip loops seamlessly every 15 seconds. Recording takes 15 seconds, so keep this tab open.</p>
+<div id="list"></div>
+</main>
+<script>
+const W=1920,H=1080,T=Math.PI*2,DUR=15000;
+const R=(i,k=0)=>{const v=Math.sin(i*127.1+k*311.7+.5)*43758.5453;return v-Math.floor(v)};
+const F=v=>v-Math.floor(v);
+const COL={gold:'255,165,45',champ:'255,218,150',rose:'255,135,125',copper:'240,105,35',green:'50,220,140',ice:'130,195,255'};
+function sprite(stops){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);stops.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,64,64);return c}
+const S={},B={},O={};
+for(const k in COL){const c=a=>`rgba(${COL[k]},${a})`;
+S[k]=sprite([[0,'#fff'],[.12,c(1)],[.35,c(.28)],[1,c(0)]]);
+B[k]=sprite([[0,c(.3)],[.7,c(.42)],[.85,c(.6)],[1,c(0)]]);
+O[k]=sprite([[0,c(0)],[.6,c(.08)],[.82,c(.9)],[1,c(0)]])}
+let g;
+function dot(x,y,s,a,c,set=S){if(a<.02)return;g.globalAlpha=Math.min(a,1);g.drawImage(set[c],x-s,y-s,s*2,s*2)}
+function star(x,y,s,a,c){dot(x,y,s*.5,a,c);g.globalAlpha=Math.min(a,1)*.8;g.drawImage(S[c],x-s*1.6,y-s*.09,s*3.2,s*.18);g.drawImage(S[c],x-s*.09,y-s*1.2,s*.18,s*2.4)}
+const tw=(i,p)=>.6+.4*Math.sin(T*(p*(5+Math.floor(R(i,7)*14))+R(i,8)));
+function dust(p,c,n=420){for(let i=0;i<n;i++)dot(R(i,1)*W+18*Math.sin(T*(p+R(i,3))),F(R(i,2)+p)*H,2+R(i,4)**3*7,tw(i,p)*.6,c)}
+
+const clips=[
+['Crystal swags',p=>{dust(p,'gold');
+ for(let l=0;l<2;l++)for(let k=-1;k<7;k++){const x0=k*340+l*170-90,sag=(l?330:230)*(1+.06*Math.sin(T*(p*2+k*.17+l*.5)));
+  for(let i=0;i<110;i++){const u=i/109,n=k*200+i+l*3000,x=x0+u*560,y=-20+l*25+sag*4*u*(1-u),a=tw(n,p);
+   dot(x,y,7+R(n)*7,a,'gold');if(i%11==5)star(x,y,28,a**3,'champ');
+   if(i%3==0){const f=F(R(n,2)+p*3);dot(x+R(n,3)*20-10,y+f*130,4,(1-f)*.7,'gold')}}}}],
+['Pearl curtain',p=>{dust(p,'champ');
+ for(let s=0;s<50;s++){const len=280+R(s,1)*620,head=F(p*(2+s%3)+R(s,2))*1.4-.2;
+  for(let y=0;y<len;y+=17){const u=y/len,n=s*80+y,x=s*39.5+2+22*u*Math.sin(T*(p*2+s*.045)),b=Math.exp(-((u-head)**2)*90);
+   dot(x,y,5+b*9,.3*tw(n,p)+b,'champ');if(b>.95&&n%2)star(x,y,30,b,'champ')}
+  star(s*39.5+2+22*Math.sin(T*(p*2+s*.045)),len,22,tw(s,p),'gold')}}],
+['Rose silk',p=>{dust(p,'rose',300);
+ for(let i=0;i<3600;i++){const u=F(R(i)+p),j=R(i,1)-.5,x=u*2200-140,y=580+190*Math.sin(u*9+T*p)+j*330*Math.sin(u*7-T*p+1)+(R(i,2)-.5)*26,a=tw(i,p);
+  dot(x,y,3+R(i,3)**4*16,a*.8,i%4?'rose':'champ');if(i%220==0)star(x,y,40,a**3,'champ')}}],
+['Comet halo',p=>{dust(p,'gold');
+ for(let i=0;i<3000;i++){const t=F(R(i)+p),a=t*T,d=(R(i,1)+R(i,2)+R(i,3)-1.5),b=F(t-p*3)**3,r=360+d*(30+90*(1-b))+9*Math.sin(a*6+T*p*3);
+  dot(960+Math.cos(a)*r,540+Math.sin(a)*r,3+b*8*R(i,4),(.15+b)*tw(i,p),i%5?'gold':'champ')}
+ for(let k=0;k<3;k++){const a=T*(F(p*4)+k)/3;star(960+Math.cos(a)*360,540+Math.sin(a)*360,110,1,'champ')}}],
+['Midnight fireworks',p=>{dust(p,'champ',300);
+ for(let k=0;k<12;k++){const q=F(p-k/12)*4;if(q>=1)continue;
+  const cx=200+R(k,1)*1520,cy=170+R(k,2)*520,c=['gold','rose','champ','ice'][k%4],e=1-(1-q)**3;
+  if(q<.12)star(cx,cy,220*(1-q/.12),1,c);
+  for(let i=0;i<190;i++){const a=R(i,k)*T,v=(i%3?.55+.45*R(i,k+20):1)*(230+R(k,3)*150);
+   for(let j=0;j<4;j++){const ee=Math.max(0,e-j*.045);dot(cx+Math.cos(a)*v*ee,cy+Math.sin(a)*v*ee+150*q*q,9-j*1.7,(1-q)*(1-j*.22)*tw(i,p),c)}}}}],
+['Amber bokeh',p=>{
+ for(let i=0;i<150;i++){const f=F(R(i)+p*(1+i%2)),x=R(i,1)*W+60*Math.sin(T*(p*2+R(i,2))),s=14+R(i,3)**3*120;
+  dot(x,H+140-f*(H+280),s,(.18+.4*R(i,4))*(.7+.3*tw(i,p)),['gold','copper','champ'][i%3],B)}
+ dust(p,'gold',700)}],
+['Emerald light tree',p=>{dust(p,'champ',350);
+ for(let s=0;s<2;s++)for(let i=0;i<800;i++){const h=i/800,a=h*T*8+T*p*3+s*Math.PI,r=20+h*390,z=Math.sin(a),n=i+s*900;
+  dot(960+Math.cos(a)*r,150+h*800+z*h*55,(4+R(n)*7)*(1+z*.45),(.6+.4*z)*tw(n,p),s?'gold':'green');
+  if(i%37==0)star(960+Math.cos(a)*r,150+h*800+z*h*55,28,tw(n,p)**3,'champ')}
+ star(960,125,120,.8+.2*Math.sin(T*p*8),'champ')}],
+['Gilded title frame',p=>{dust(p,'gold');
+ const w=1640,h=820,L=2*(w+h);
+ for(let i=0;i<2800;i++){const u=F(R(i)+p/2),d=u*L,j=(R(i,1)-.5)*(R(i,2)*70),b=Math.max(F(u*2-p*4),0)**5;
+  let x,y;if(d<w){x=d;y=j}else if(d<w+h){x=w+j;y=d-w}else if(d<2*w+h){x=2*w+h-d;y=h+j}else{x=j;y=L-d}
+  dot(140+x,130+y,3+b*11*R(i,3),(.25+b)*tw(i,p),i%3?'gold':'champ');if(i%170==0)star(140+x,130+y,45,b+.2,'champ')}}],
+['Champagne fizz',p=>{
+ for(let i=0;i<620;i++){const f=F(R(i)+p*(2+i%3)),col=R(i,1)*W,x=col+22*Math.sin(f*18+R(i,2)*T),y=H+40-f*(400+R(i,3)*800),s=4+R(i,4)**3*26*(.5+f);
+  dot(x,y,s,(1-f)*1.2,i%3?'champ':'gold',O);if(i%4==0)dot(x-s*.3,y-s*.3,s*.4,1-f,'champ')}
+ dust(p,'gold',500)}],
+['Silver infinity',p=>{dust(p,'ice');
+ for(let i=0;i<3400;i++){const u=F(R(i)+p),t=u*T,D=1+Math.sin(t)**2,b=F(u*2-p*4)**4,sp=(R(i,1)+R(i,2)-1)*(25+110*(1-b)),
+  x=960+760*Math.cos(t)/D+sp*.6,y=540+760*Math.sin(t)*Math.cos(t)/D+sp;
+  dot(x,y,3+b*10*R(i,3),(.18+b)*tw(i,p),'ice');if(i%200==0)star(x,y,55,b+.15,'ice')}}]
+];
+
+function draw(cv,i,p){g=cv.getContext('2d');g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#070508';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';clips[i][1](p)}
+
+const $=id=>document.getElementById(id),stage=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0,paused=still,t=4000,last=performance.now(),rec=null,turn=0,tick=0;
+const thumbs=clips.map((c,i)=>{const b=document.createElement('button'),cv=document.createElement('canvas'),s=document.createElement('span');
+ cv.width=384;cv.height=216;s.textContent=c[0];b.append(cv,s);b.onclick=()=>{if(!rec)select(i)};$('list').append(b);draw(cv,i,.3);return[b,cv]});
+function select(i){cur=i;t=still?4000:0;$('name').textContent=clips[i][0];thumbs.forEach((x,k)=>x[0].setAttribute('aria-pressed',k==i))}
+function label(){$('pause').textContent=paused?'Play':'Pause'}
+$('pause').onclick=()=>{paused=!paused;label()};
+$('full').onclick=()=>{const f=stage.requestFullscreen||stage.webkitRequestFullscreen;f?f.call(stage):$('msg').textContent='Full screen is not available on this device.'};
+
+let dl=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>dl=d);
+$('rec').onclick=()=>{
+ const type=window.MediaRecorder&&stage.captureStream&&['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ if(!type){$('msg').textContent='This browser cannot record video. Try Chrome or Edge on a computer.';return}
+ const parts=[],stream=stage.captureStream(30),mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:20e6}),i=cur;
+ mr.ondataavailable=e=>parts.push(e.data);
+ mr.onstop=async()=>{stream.getTracks().forEach(x=>x.stop());const bad=rec.bad;rec=null;$('rec').disabled=$('pause').disabled=false;
+  if(bad){$('msg').textContent='Recording stopped because the tab was hidden. Record again and keep it open.';return}
+  const data=new Blob(parts,{type}),filename=clips[i][0].toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm');
+  try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+   $('msg').textContent='Video ready: '+filename}
+  catch(e){$('msg').textContent='The video was not saved. Press Record to try again.'}};
+ rec={mr,start:performance.now()};paused=false;label();t=0;draw(stage,cur,0);mr.start();$('rec').disabled=$('pause').disabled=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec&&rec.mr.state=='recording'){rec.bad=true;rec.mr.stop()}});
+
+function loop(now){
+ if(rec){t=now-rec.start;if(rec.mr.state=='recording'){$('msg').textContent='Recording, '+Math.max(0,Math.ceil((DUR-t)/1000))+' s left';if(t>=DUR)rec.mr.stop()}}
+ else if(!paused)t+=Math.min(now-last,100);
+ last=now;draw(stage,cur,F(Math.max(t,0)/DUR));
+ if(!rec&&!still&&++tick%4==0){turn=(turn+1)%clips.length;draw(thumbs[turn][1],turn,F(now/DUR))}
+ requestAnimationFrame(loop)}
+select(0);label();requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=stage;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*15;draw(stage,j,u);};};
+</script>

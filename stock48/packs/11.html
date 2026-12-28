@@ -1,0 +1,66 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten snow backdrops</title>
+<meta name="claude:search" content="Two animated winter backgrounds with detailed snowflakes and soft bokeh: northern lights and a frosted blue sky. Pick one and record a ten second looping video.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#1c0b10;--ink:#fff3ef;--hot:#e30b1c;--line:#5a3038;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:400 26px Georgia,serif;margin:0 0 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+nav,.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+button:focus-visible{outline:2px solid var(--ink)}
+</style></head><body><main>
+<h1>Northern lights and frosted sky</h1>
+<canvas id="c" width="1280" height="720" aria-label="Animated snow background"></canvas>
+<div class="bar"><button id="play">Pause</button><button id="full">Full screen</button><button id="rec" hidden>Record 10-second loop</button><span id="msg" role="status"></span></div>
+<nav id="nav"></nav>
+</main><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),T=Math.PI*2,$=i=>document.getElementById(i);
+const h=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+// four six-armed snowflake designs, drawn once per colour
+const cache={};
+function flakes(col){return cache[col]||(cache[col]=[0,1,2,3].map(k=>{const s=document.createElement('canvas');s.width=s.height=96;const g=s.getContext('2d');g.translate(48,48);g.strokeStyle=col;g.lineWidth=3.5;g.lineCap='round';
+for(let a=0;a<6;a++){g.rotate(T/6);g.beginPath();g.moveTo(0,0);g.lineTo(0,-44);for(const [y,l] of [[[18,9],[31,13]],[[24,15],[36,7]],[[14,7],[28,16]],[[30,12],[39,8]]][k]){g.moveTo(-l,-y-l*.8);g.lineTo(0,-y);g.lineTo(l,-y-l*.8)}g.stroke()}
+g.beginPath();g.arc(0,0,4+k*2,0,T);g.stroke();return s}))}
+// name, centre colour, edge colour, snow colour, layout
+const S=[
+['Northern lights','#0b5d6b','#050a23','#b9ffe6','frame'],
+['Frosted sky','#8fd0f2','#2a6ca8','#ffffff','top']];
+function place(mode,i){const a=h(i+1),b=h(i+2),e=Math.pow(h(i+3),2.2);
+if(mode=='left')return[e*640,a*720];if(mode=='right')return[1280-e*640,a*720];
+if(mode=='both')return[b<.5?e*420:1280-e*420,a*720];if(mode=='top')return[a*1280,e*430];if(mode=='bottom')return[a*1280,720-e*430];
+if(mode=='corners'){const r=e*560,q=a*T/4;return b<.5?[Math.cos(q)*r,Math.sin(q)*r]:[1280-Math.cos(q)*r,720-Math.sin(q)*r]}
+if(mode=='frame')return b<.64?[a*1280,b<.32?e*230:720-e*230]:[b<.82?e*260:1280-e*260,a*720];
+const r=260+h(i+4)*180,q=a*T;return[640+Math.cos(q)*r*1.45,360+Math.sin(q)*r*.85]}
+let cur=0,time=0,last=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){const u=time/10000%1,[,mid,edge,snow,mode]=S[cur],imgs=flakes(snow);
+const bg=x.createRadialGradient(700,360,40,640,360,820);bg.addColorStop(0,mid);bg.addColorStop(1,edge);x.globalAlpha=1;x.fillStyle=bg;x.fillRect(0,0,1280,720);
+if(mode=='frame')for(let k=0;k<3;k++){for(let px=0;px<1280;px+=16){const y=90+k*55+Math.sin(px/190+T*u+k*2)*55;const g=x.createLinearGradient(0,y,0,y+190);g.addColorStop(0,'#3dffb000');g.addColorStop(.3,'#3dffb024');g.addColorStop(1,'#3dffb000');x.fillStyle=g;x.fillRect(px,y,16,190)}}
+for(let i=0;i<430;i++){const kind=i<90?0:i<270?1:2,ph=(u+h(i+8))%1;let [px,py]=place(mode,i*7);
+const fall=mode=='swirl'?0:180;px+=Math.sin(T*(u+h(i)))*24;py+=(ph-.5)*fall;
+if(mode=='swirl'){const q=Math.sin(T*(u+h(i+5)))*.18,dx=px-640,dy=(py-360)*1.7;px=640+dx*Math.cos(q)-dy*Math.sin(q);py=360+(dx*Math.sin(q)+dy*Math.cos(q))/1.7}
+x.globalAlpha=(fall?Math.sin(ph*Math.PI):.6+.4*Math.sin(T*(u*2+h(i+6))))*[.2,.85,.9][kind];
+if(kind==1){const s=9+Math.pow(h(i+9),2)*42;x.save();x.translate(px,py);x.rotate(T/6*(u*(i%2?1:-1)+h(i)));x.drawImage(imgs[i%4],-s/2,-s/2,s,s);x.restore()}
+else{const r=kind?1+h(i+9)*2.4:7+h(i+9)*17;x.fillStyle=snow;x.beginPath();x.arc(px,py,r,0,T);x.fill()}}}
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');show(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();time=z*1000;draw();gg.restore();};};
+function show(i){cur=i;time=0;draw();[...$('nav').children].forEach((e,j)=>e.setAttribute('aria-pressed',i===j))}
+S.forEach((s,i)=>{const e=document.createElement('button');e.textContent=s[0];e.onclick=()=>show(i);$('nav').append(e)});
+const label=()=>$('play').textContent=run?'Pause':'Play';
+$('play').onclick=()=>{run=!run;label()};label();
+$('full').onclick=()=>c.requestFullscreen?.();
+show(0);
+requestAnimationFrame(function loop(now){if(run){time+=Math.min(now-last,50);draw()}last=now;requestAnimationFrame(loop)});
+(async()=>{const d=await window.claude?.use?.('downloads');if(!d||!window.MediaRecorder||!c.captureStream)return;
+const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)return;const b=$('rec');b.hidden=false;
+b.onclick=()=>{const name=S[cur][0].toLowerCase().replaceAll(' ','-'),parts=[],r=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});
+const lock=v=>[...$('nav').children,$('play'),b].forEach(e=>e.disabled=v);lock(true);time=0;run=true;label();$('msg').textContent='Recording…';
+r.ondataavailable=e=>parts.push(e.data);
+r.onstop=async()=>{lock(false);try{await d.save({filename:name+'.'+type.split('/')[1],data:new Blob(parts,{type})});$('msg').textContent='Saved'}catch(e){$('msg').textContent='Not saved. Record again to retry.'}};
+r.start();setTimeout(()=>r.stop(),10000)}})();
+</script></body></html>

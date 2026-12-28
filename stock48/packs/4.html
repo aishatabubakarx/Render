@@ -1,0 +1,104 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gatsby Gold Loops</title>
+<meta name="claude:search" content="Ten gold Art Deco animated backgrounds on black in a Gatsby style: tunnel, sunrise, shell tiles, elevator doors, clock, skyline, drawn frame, champagne, feather fans and chandelier. Tap to view large.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#100f0d;--ink:#f3ead2;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+figure{margin:0;cursor:pointer}canvas{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+figcaption{padding:6px 2px}
+#big{position:fixed;inset:0;background:#000;display:none;place-items:center;z-index:9}
+#big canvas{width:min(100vw,177vh);border-radius:0}
+</style>
+<h2>Gatsby Gold Loops</h2><p>Tap a video to view it large; tap again to close.</p>
+<main></main><div id="big"><canvas width="1920" height="1080"></canvas></div>
+<script>
+const TAU=Math.PI*2;let c,u,w,G;
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+function path(pts,q=4,close,style=G){c.beginPath();pts.forEach(p=>c.lineTo(...p));if(close)c.closePath();c.strokeStyle=style;c.lineWidth=q;c.stroke()}
+function arc(x,y,r,a=0,b=TAU,q=4){c.beginPath();c.arc(x,y,r,a,b);c.strokeStyle=G;c.lineWidth=q;c.stroke()}
+function fill(x,y,r,style=G){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=style;c.fill()}
+function glint(x,y,s){if(s<=0)return;c.fillStyle='#fff6cf';c.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8,r=i%2?s*.12:s;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.fill()}
+const diamond=(x,y,r,q)=>path([[x,y-r],[x+r,y],[x,y+r],[x-r,y]],q,true);
+const V=[
+['Infinite Gates',()=>{ // flying through nested octagonal doorways
+ for(let i=0;i<8;i++){const p=(i+u*4)%8/8,s=Math.pow(9,p)*.14;c.save();c.translate(960,540);c.scale(s,s);c.globalAlpha=ease(p*4)*ease((1-p)*6);
+  for(const [k,q] of [[1,9],[.93,3]]){const X=800*k,Y=450*k,n=130*k;path([[-X+n,-Y],[X-n,-Y],[X,-Y+n],[X,Y-n],[X-n,Y],[-X+n,Y],[-X,Y-n],[-X,-Y+n]],q/Math.sqrt(s),true)}
+  for(const d of[-1,1]){diamond(d*800,0,55,3/Math.sqrt(s));diamond(0,d*450,30,3/Math.sqrt(s))}c.restore()}}],
+['Golden Sunrise',()=>{ // a deco sun lifts behind stepped horizons
+ const rise=ease(Math.sin(u*Math.PI)*1.5);
+ for(let i=0;i<=30;i++){const a=Math.PI+i*Math.PI/30,L=rise*(i%2?760:1050)*(1+.04*Math.sin(w*3+i));path([[960+Math.cos(a)*330,960+Math.sin(a)*330],[960+Math.cos(a)*(330+L),960+Math.sin(a)*(330+L)]],i%2?2:6)}
+ for(let k=0;k<4;k++)arc(960,960,(110+k*65)*rise,Math.PI,TAU,k==3?10:3);
+ for(let k=0;k<4;k++)path([[100+k*90,975+k*26],[1820-k*90,975+k*26]],7-k*1.5)}],
+['Shell Cascade',()=>{ // scalloped fans rise up two side columns
+ for(const side of[0,1]){c.save();c.beginPath();c.rect(side?1500:0,0,420,1080);c.clip();
+  for(let r=-1;r<9;r++)for(let k=0;k<4;k++){const x=(side?1500:0)+k*210-(r%2?105:0),y=r*180-u*360+180;for(let m=1;m<=4;m++)arc(x,y,m*26,Math.PI,TAU,m==4?6:2);path([[x,y],[x,y-104]],2)}c.restore();
+  const X=side?1480:440;path([[X,0],[X,1080]],8);path([[X+(side?-22:22),0],[X+(side?-22:22),1080]],2);
+  const y=((u*2+side*.5)%1)*1300-100;diamond(X,y,30,4);glint(X,y,45)}}],
+['Elevator Doors',()=>{ // two doors part to reveal a star, then close
+ const o=ease(Math.sin(u*Math.PI)*1.7-.25)*620;
+ diamond(960,540,230,5);for(let i=0;i<24;i++){const a=i*TAU/24+u*TAU/24;path([[960+Math.cos(a)*260,540+Math.sin(a)*260],[960+Math.cos(a)*(i%2?330:430),540+Math.sin(a)*(i%2?330:430)]],2)}
+ for(const s of[-1,1]){c.save();c.translate(960+s*o,0);c.fillStyle='#000';c.fillRect(s<0?-700:0,110,700,860);
+  for(let i=1;i<9;i++)path([[s*i*68,150],[s*i*68,930]],i%3?2:5);
+  for(const r of[120,190,260])arc(0,540,r,s<0?Math.PI/2:-Math.PI/2,s<0?Math.PI*1.5:Math.PI/2,6);
+  path([[0,110],[s*620,110],[s*620,970],[0,970]],9,true);c.restore()}
+ path([[240,70],[1680,70]],6);path([[240,1010],[1680,1010]],6);
+ arc(960,70,44,0,Math.PI,4);path([[960,70],[960-Math.cos(o/620*Math.PI)*38,70+Math.sin(o/620*Math.PI)*38+4]],5)}],
+['Midnight Dial',()=>{ // countdown-to-midnight clock rings
+ c.save();c.translate(960,540);
+ const ring=(r,n,len,dir,q)=>{c.save();c.rotate(dir*w/n*5);for(let i=0;i<n;i++){c.rotate(TAU/n);path([[0,-r],[0,-r-len]],i%5?q:q*3)}c.restore()};
+ ring(455,120,26,1,2);arc(0,0,440,0,TAU,8);arc(0,0,500,0,TAU,2);
+ c.fillStyle=G;c.font='56px Georgia,serif';c.textAlign='center';c.textBaseline='middle';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((n,i)=>{const a=i*TAU/12;c.fillText(n,Math.sin(a)*380,-Math.cos(a)*380)});
+ ring(300,48,20,-1,2);arc(0,0,290,0,TAU,3);
+ for(const [turn,L] of [[u,270],[u*12,330]]){c.save();c.rotate(turn*TAU);path([[0,40],[-14,0],[0,-L],[14,0]],4,true);diamond(0,-L*.7,18,3);c.restore()}fill(0,0,16);c.restore();
+ for(const s of[-1,1])for(let k=0;k<6;k++)path([[960+s*(580+k*55),140+k*60],[960+s*(580+k*55),940-k*60]],k%2?2:5)}],
+['Metropolis Nights',()=>{ // stepped towers and sweeping searchlights
+ for(const s of[-1,1]){const a=-Math.PI/2+s*.35+Math.sin(w+s)*.45,x=960+s*620;const g=c.createRadialGradient(x,900,0,x,900,1100);g.addColorStop(0,'#ffe59a55');g.addColorStop(1,'#ffe59a00');c.fillStyle=g;c.beginPath();c.moveTo(x,900);c.arc(x,900,1100,a-.07,a+.07);c.fill()}
+ [[90,330],[300,500],[520,390],[700,270],[960,200],[1220,270],[1400,390],[1620,500],[1830,330]].forEach(([x,h],i)=>{const W=i==4?220:170,pts=[];for(const s of[-1,1]){const side=[[x+s*W/2,1080],[x+s*W/2,1080-h*.65],[x+s*W*.33,1080-h*.65],[x+s*W*.33,1080-h*.85],[x+s*W*.16,1080-h*.85],[x+s*W*.16,1080-h]];pts.push(...(s<0?side:side.reverse()))}
+  c.beginPath();pts.forEach(p=>c.lineTo(...p));c.fillStyle='#000';c.fill();path(pts,4);path([[x,1080-h],[x,1080-h-70]],3);
+  for(let k=-1;k<=1;k++)path([[x+k*28,1070],[x+k*28,1090-h*.6]],2);glint(x,1010-h,26*Math.max(0,Math.sin(w*3+i*2)))})}],
+['The Invitation',()=>{ // an ornate frame draws itself, holds, then retracts
+ const g=ease(u/.45)*(1-ease((u-.82)/.17));
+ for(const sx of[-1,1])for(const sy of[-1,1]){c.save();c.translate(960,540);c.scale(sx,sy);
+  const stroke=(p,q,len)=>{c.setLineDash([g*len,3000]);path(p,q);c.setLineDash([])};
+  stroke([[0,-440],[680,-440],[680,-370],[850,-370],[850,0]],9,1300);stroke([[0,-405],[640,-405],[640,-335],[815,-335],[815,0]],3,1300);
+  stroke([[720,-400],[880,-400],[880,-240],[720,-240],[720,-400]],4,650);
+  for(let k=0;k<4;k++)stroke([[800,-320],[800-150*Math.cos(k*.5),-320-(k*30)-20]],2,180);
+  c.globalAlpha=ease(g*3-2);diamond(0,-440,45,4);diamond(850,0,30,4);c.restore()}
+ glint(280+1360*u*1.8%1360,100,40*g)}],
+['Champagne Tower',()=>{ // coupes stacked in a pyramid, bubbles rising
+ const coupe=(x,y)=>{c.beginPath();c.moveTo(x-75,y);c.bezierCurveTo(x-65,y+65,x+65,y+65,x+75,y);c.strokeStyle=G;c.lineWidth=4;c.stroke();path([[x-75,y],[x+75,y]],2);path([[x,y+49],[x,y+110]],4);path([[x-38,y+112],[x+38,y+112]],5)};
+ for(const s of[-1,1])for(let r=0;r<3;r++)for(let k=0;k<=r;k++)coupe(960+s*640+(k-r/2)*160,600+r*125);
+ for(let i=0;i<90;i++){const s=i%2?1:-1,p=(u*(2+i%3)+i*.137)%1,x=960+s*640+Math.sin(i*7)*(40+p*150)+Math.sin(w*4+i)*8,y=590-p*560;c.globalAlpha=Math.sin(p*Math.PI);arc(x,y,4+i%5*3,0,TAU,2);if(i%9==0)glint(x,y,22)}c.globalAlpha=1;
+ for(const y of[50,1045]){path([[360,y],[1560,y]],4);diamond(960,y,22,4)}}],
+['Peacock Fans',()=>{ // plumes unfurl from the lower corners
+ for(const s of[-1,1]){c.save();c.translate(960+s*960,1080);c.scale(-s,1);const open=.55+.45*ease(.5-.5*Math.cos(w));
+  for(let i=0;i<7;i++){c.save();c.rotate(-Math.PI/2+(.08+i*.235*open)+Math.sin(w*2+i*.6)*.015);c.translate(0,0);const L=i%2?660:800;
+   c.beginPath();c.moveTo(90,0);c.quadraticCurveTo(L*.6,-8,L-90,0);c.strokeStyle=G;c.lineWidth=3;c.stroke();
+   for(let k=1;k<7;k++){const x=L*.3+k*L*.08;path([[x-55,-30-k*4],[x,0],[x-55,30+k*4]],1.5)}
+   for(const [r,q] of [[92,3],[58,2],[28,5]]){c.beginPath();c.ellipse(L,0,r,r*.62,0,0,TAU);c.strokeStyle=G;c.lineWidth=q;c.stroke()}fill(L+6,0,10);c.restore()}
+  for(const r of[90,130,150])arc(0,0,r,-Math.PI/2,0,5);c.restore()}}],
+['Crystal Chandelier',()=>{ // swaying strings of crystal drops
+ path([[120,34],[1800,34]],10);path([[160,58],[1760,58]],3);
+ for(let i=0;i<27;i++){const x=180+i*60,e=Math.abs(i-13)/13,L=100+e*e*700+(i%2)*60,a=Math.sin(w*2+i*.35)*.035;c.save();c.translate(x,58);c.rotate(a);path([[0,0],[0,L]],1.5);
+  for(let y=45;y<L-20;y+=58)diamond(0,y,9,2);
+  path([[0,L],[15,L+28],[0,L+75],[-15,L+28]],3,true);glint(0,L+28,34*Math.pow(Math.max(0,Math.sin(w*4+i*1.9)),6));c.restore()}
+ for(let k=0;k<2;k++){c.beginPath();c.moveTo(180,70);c.quadraticCurveTo(960,230+k*55,1740,70);c.strokeStyle=G;c.lineWidth=3-k;c.stroke()}}]];
+function draw(x,n,t){c=x;u=t/12;w=u*TAU;c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,1920,1080);
+ // gold with a slow moving sheen
+ const o=u*1400;G=c.createLinearGradient(-2800+o,-1400+o*.5,2800+o,1400+o*.5);for(let i=0;i<=16;i++)G.addColorStop(i/16,['#7d5a1c','#d8ad52','#fff0b0','#b98a32'][i%4]);
+ c.save();c.shadowColor='#c9972f66';c.shadowBlur=10;V[n][1]();c.restore()}
+const main=document.querySelector('main'),big=document.querySelector('#big'),bc=big.firstChild.getContext('2d'),list=[];let open=-1,start=0,now=0;
+V.forEach((v,i)=>{const f=document.createElement('figure');f.innerHTML=`<canvas width="640" height="360"></canvas><figcaption>${i+1}. ${v[0]}</figcaption>`;main.append(f);
+ const x=f.firstChild.getContext('2d');x.scale(1/3,1/3);const o={x,on:i<4};list.push(o);
+ if(window.IntersectionObserver)new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(f);else o.on=true;
+ f.onclick=()=>{open=i;start=now;big.style.display='grid'}});
+big.onclick=()=>{open=-1;big.style.display='none'};
+function tick(ms){now=ms/1000;if(open>=0)draw(bc,open,(now-start)%12);else list.forEach((o,i)=>o.on&&draw(o.x,i,now%12));requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=list[j].x.canvas;;cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*12;gg.save();draw(list[j].x,j,z);gg.restore();};};
+</script>

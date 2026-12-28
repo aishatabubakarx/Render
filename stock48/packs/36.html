@@ -1,0 +1,73 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ten warning alert overlays</title>
+<meta name="claude:search" content="Ten seamless looping warning-triangle animations on a black background, usable as video overlays. Pick a style to watch it and record the loop as a video file. Resembles stock cyber security, hacking and system alert footage.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#000;color:#e8eef8;font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:20px;font-weight:600;margin:0 0 8px}
+canvas{display:block;width:100%;height:auto;outline:1px solid #1d2430}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:12px 0}
+button{background:#000;color:inherit;border:1px solid #2b3445;padding:10px;text-align:left;cursor:pointer;font:inherit}
+button[aria-pressed=true]{border-color:#fff}
+button:focus-visible{outline:2px solid #7aa7ff}
+</style>
+<main><h1>Ten warning alert overlays</h1><canvas id="c" width="1920" height="1080"></canvas><nav id="n"></nav>
+<button id="r" hidden>Record this loop</button> <span id="s" role="status"></span></main>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1920,H=1080,TAU=Math.PI*2,T=10;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const P=Array.from({length:2600},()=>Array.from({length:7},rnd));
+const fr=x=>x-Math.floor(x),sin=Math.sin,cos=Math.cos;
+function tri(col,glow){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+x.strokeStyle=x.fillStyle=col;x.shadowColor=col;x.shadowBlur=glow;x.lineWidth=15;x.lineJoin=x.lineCap='round';
+x.beginPath();x.moveTo(128,40);x.lineTo(224,206);x.lineTo(32,206);x.closePath();x.stroke();
+x.lineWidth=18;x.beginPath();x.moveTo(128,104);x.lineTo(128,150);x.stroke();x.beginPath();x.arc(128,179,10,0,TAU);x.fill();return c}
+const red=tri('#ff1a24',22),amber=tri('#ffb000',22),cyan=tri('#19e0ff',22);
+function put(img,x,y,s,a,rot){if(a<=.01||s<2)return;g.save();g.globalAlpha=Math.min(1,a);g.translate(x,y);g.rotate(rot||0);g.drawImage(img,-s/2,-s/2,s,s);g.restore()}
+const pop=f=>Math.min(1,f*8)*Math.min(1,(1-f)*5),over=f=>f<.12?f/.12*1.25:f<.2?1.25-(f-.12)/.08*.25:1;
+const bar=(x,y,w,h,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.fillRect(x,y,w,h);g.globalAlpha=1};
+const S=[
+['Alert pop-ups',34,([a,b,c,d,e],u,i)=>{const f=fr(u*(2+i%2)+d);put(red,150+a*1620,120+b*840,(60+c*c*190)*over(f),pop(f)*(.35+c*.65))}],
+['Depth fly-through',90,([a,b,c],u)=>{const z=1-fr(c+u),k=1/(z+.12);put(red,W/2+(a-.5)*700*k,H/2+(b-.5)*400*k,55*k,Math.min(1,(1-z)*1.8)*Math.min(1,z*7))}],
+['Radar sweep',60,([a,b,c],u,i)=>{const t=a*TAU,r=90+Math.sqrt(b)*420,f=fr(u*2-a);
+ if(!i){g.strokeStyle='#801018';g.lineWidth=2;for(let k=1;k<5;k++){g.beginPath();g.arc(W/2,H/2,k*128,0,TAU);g.stroke()}
+ for(let k=0;k<30;k++){g.globalAlpha=(1-k/30)*.35;g.fillStyle='#ff1a24';g.beginPath();g.moveTo(W/2,H/2);g.arc(W/2,H/2,512,u*2*TAU-(k+1)*.03,u*2*TAU-k*.03);g.fill()}g.globalAlpha=1}
+ put(red,W/2+r*cos(t),H/2+r*sin(t),40+60*c,(1-f)*(1-f))}],
+['Spreading outbreak',140,([a,b,c,d],u,i)=>{const r=Math.sqrt(i/140),t=i*2.39996,start=r*.6,v=(u-start)*7,s=Math.max(0,Math.min(1,v))*Math.min(1,(1-u)*8);
+ put(red,W/2+r*880*cos(t),H/2+r*490*sin(t),(i?70+30*c:240)*s,s*(1-r*.4))}],
+['Falling hazard rain',90,([a,b,c],u,i)=>{const y=fr(b+u*(2+(c*3|0)))*(H+300)-150,x=a*W,s=35+c*90;for(let k=3;k>=0;k--)put(red,x,y-k*s*.6,s,k?.18/k:.9)}],
+['Orbit rings',60,(p,u,i)=>{const ring=i%3,n=Math.floor(i/3),t=n/20*TAU+u*TAU*(ring==1?-1:1)/(ring?1:2),R=260+ring*230,z=sin(t);
+ put([red,amber,red][ring],W/2+R*cos(t),H/2+R*.34*z+(ring-1)*40,(75+ring*10)*(1+z*.45),.6+z*.4)}],
+['Central lockdown',24,(p,u,i)=>{ if(i<6)put(red,W/2,H/2,200+fr(u*5+i/6)*1500,(1-fr(u*5+i/6))*.5);
+ if(i==23)put(red,W/2,H/2,420+25*sin(TAU*u*10),1)}],
+['Glitch breach',40,([a,b,c,d,e],u,i)=>{const step=Math.floor(u*25),j=fr(sin(step*91.7+i*13.1)*43758),f=fr(u*2+d),x=150+a*1620+(j>.82?(j-.91)*500:0),y=120+b*840,s=60+c*150;
+ if(j>.82){put(cyan,x+14,y,s,pop(f)*.7);put(red,x-14,y,s,pop(f))}else put(red,x,y,s,pop(f)*(.4+c*.6));
+ if(i<6&&j>.6)bar(0,fr(j*37)*H,W,3+c*22,i%2?'#19e0ff':'#ff1a24',.22)}],
+['Warning tickers',80,(p,u,i)=>{const row=i%5,n=i/5|0,dir=row%2?-1:1,x=fr(n/16+dir*u*(1+(row==2))/4)*2560-320,y=180+row*180;
+ if(!n){bar(0,y-72,W,2,'#ff1a24',.45);bar(0,y+72,W,2,'#ff1a24',.45)}put(row==2?amber:red,x,y,row==2?130:88,row==2?1:.55)}],
+['Vortex alarm',130,([a,b,c],u,i)=>{const f=fr(i/130+u),r=900*(1-f)+40,t=i*2.39996+f*5+u*TAU;put(i%9?red:amber,W/2+r*cos(t),H/2+r*.6*sin(t),(30+110*(1-f))*(.6+c*.6),pop(f),t+Math.PI/2)}]];
+let cur=0,t0=performance.now(),busy=false;
+function frame(t){const u=fr(t/T);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);for(let i=0;i<S[cur][1];i++)S[cur][2](P[i],u,i)}
+const nav=document.getElementById('n'),rec=document.getElementById('r'),st=document.getElementById('s');
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();frame(z);gg.restore();};};
+function pick(i){cur=i;t0=performance.now();[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j))}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{if(!busy)pick(i)};nav.append(b)});
+pick(0);
+(function loop(n){frame(Math.max(0,n-t0)/1000);requestAnimationFrame(loop)})(t0);
+(async()=>{const dl=window.claude?await claude.use('downloads'):null;
+if((window.claude&&!dl)||!window.MediaRecorder||!cv.captureStream){st.textContent='Recording isn’t available in this view.';return}
+rec.hidden=false;
+rec.onclick=()=>{const type=['video/mp4','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!type){st.textContent='This browser can’t record video.';return}
+busy=true;rec.disabled=true;st.textContent='Recording 10 seconds. Keep this tab open.';t0=performance.now();
+const m=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:16e6}),chunks=[];
+m.ondataavailable=e=>chunks.push(e.data);
+m.onstop=async()=>{busy=false;rec.disabled=false;const data=new Blob(chunks,{type}),filename=S[cur][0].replace(/ /g,'-').toLowerCase()+'.'+type.slice(6);
+try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}st.textContent='Saved '+filename}catch(e){st.textContent='Not saved. Press record to try again.'}};
+m.start();setTimeout(()=>m.stop(),T*1000)}})();
+</script>
+
+</body></html>

@@ -1,0 +1,130 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten reaction streams</title>
+<meta name="claude:search" content="Ten original looping motion-graphic animations of floating reactions on black, such as laughing faces, hearts, flames and coins. A viewer picks a clip, watches it and can save it as a 20-second video.">
+<style>
+:root{--bg:#f4f5f8;--fg:#161824;--line:#c9ccd8;--hi:#4b3fd1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12131a;--fg:#eceef6;--line:#343746;--hi:#a59cff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12131a;--fg:#eceef6;--line:#343746;--hi:#a59cff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+#stage{width:100%;aspect-ratio:16/9;background:#000;display:block}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--hi);box-shadow:0 0 0 1px var(--hi)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#grid button{padding:4px;text-align:left}
+#grid canvas{width:100%;aspect-ratio:16/9;background:#000;display:block;margin-bottom:4px}
+</style></head><body><main>
+<h1>Ten reaction streams</h1>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<div class="bar"><button id="play">Pause</button><button id="save">Save 20-second video</button><span id="msg" role="status"></span></div>
+<div id="grid"></div>
+</main>
+<script>
+const TAU=Math.PI*2,L=20;
+const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+const frac=x=>x-Math.floor(x);
+
+function sprite(fn){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);g.lineCap=g.lineJoin='round';fn(g);return c}
+function grad(g,a,b){const r=g.createRadialGradient(-35,-45,10,0,0,130);r.addColorStop(0,a);r.addColorStop(1,b);return r}
+function disc(g,r,f){g.fillStyle=f;g.beginPath();g.arc(0,0,r,0,TAU);g.fill()}
+function path(g,p,f,s,w){const q=new Path2D(p);if(f){g.fillStyle=f;g.fill(q)}if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke(q)}}
+function poly(g,n,R,r,f){g.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,d=i%2?r:R;g.lineTo(Math.cos(a)*d,Math.sin(a)*d)}g.closePath();g.fillStyle=f;g.fill()}
+const ink='#3b1d0b';
+
+const S={
+giggle:g=>{disc(g,112,grad(g,'#fff38a','#f2a900'));path(g,'M-70-55L-30-35L-70-18M70-55L30-35L70-18',0,ink,14);path(g,'M-72 12Q0 28 72 12Q62 92 0 92Q-62 92-72 12Z',ink);path(g,'M-38 74Q0 48 38 74Q0 100-38 74Z','#ff5a67')},
+heart:g=>{path(g,'M0 95C-150-5-80-135 0-55C80-135 150-5 0 95Z',grad(g,'#ff9ab5','#e50f4f'));path(g,'M-72-35Q-62-72-30-68',0,'#ffffffb0',13)},
+star:g=>{disc(g,108,grad(g,'#fff0a0','#ff9d00'));for(const x of[-42,42]){g.save();g.translate(x,-24);poly(g,5,34,15,'#7a1fd6');g.restore()}path(g,'M-60 30Q0 45 60 30Q45 82 0 82Q-45 82-60 30Z',ink)},
+flame:g=>{path(g,'M10-118C20-55 95-40 85 35C78 135-78 135-86 35C-90-5-60-40-48-55C-45-25-30-15-18-12C-40-60-10-95 10-118Z',grad(g,'#ffd23a','#f0380c'));path(g,'M5-5C15 30 50 40 42 70C32 108-34 108-42 70C-45 38-5 28 5-5Z','#fff2a6')},
+note:g=>{path(g,'M-35 65V-75L75-100V40',0,'#59f0ff',22);path(g,'M-35-45L75-70',0,'#59f0ff',22);for(const[x,y]of[[-65,68],[45,43]]){g.beginPath();g.ellipse(x,y,38,29,-.35,0,TAU);g.fillStyle='#59f0ff';g.fill()}},
+wow:g=>{disc(g,112,grad(g,'#c8ffd9','#20b97a'));for(const x of[-40,40]){g.beginPath();g.ellipse(x,-28,14,22,0,0,TAU);g.fillStyle=ink;g.fill();path(g,`M${x-24}-68q24-20 48 0`,0,ink,10)}g.beginPath();g.ellipse(0,46,30,42,0,0,TAU);g.fill()},
+gem:g=>{path(g,'M-60-80H60L112-22L0 105L-112-22Z','#3aa8ff');path(g,'M-60-80L-35-22L0-80L35-22L60-80Z','#bdeaff');path(g,'M-112-22H112M-35-22L0 105L35-22',0,'#e8f8ff',7)},
+coin:g=>{disc(g,110,'#b87905');disc(g,96,grad(g,'#fff3a8','#eeb211'));poly(g,5,62,27,'#b87905')},
+bubble:g=>{disc(g,110,'#b58cff26');g.strokeStyle='#c9a8ff';g.lineWidth=9;g.stroke();path(g,'M-70-25Q-60-70-18-80',0,'#fff',15);disc(g,0,0);path(g,'M45 62Q68 48 76 25',0,'#7df3ff',9)},
+clap:g=>{g.rotate(-.5);for(const[x,c]of[[24,'#d98b45'],[-18,'#ffc276']]){g.fillStyle=c;g.strokeStyle='#8a4a1c';g.lineWidth=7;g.beginPath();g.roundRect(x-38,-35,82,130,38);g.fill();g.stroke();for(let i=0;i<3;i++){g.beginPath();g.roundRect(x-38+i*28,-85+i*4,27,80,13);g.fill();g.stroke()}}g.rotate(.5);path(g,'M-70-88L-95-112M0-100V-120M70-88L95-112',0,'#ffe34d',12)}};
+for(const k in S)S[k]=sprite(S[k]);
+
+// name, sprite, motion, count, size, seconds per life (divides 20)
+const C=[
+['Giggle rise','giggle','column',24,108,5],
+['Heart helix','heart','helix',34,100,5],
+['Star-eyed fountain','star','fountain',30,115,4],
+['Flame streak','flame','flame',46,135,2.5],
+['Melody wave','note','wave',26,110,5],
+['Wow pop','wow','pop',18,170,4],
+['Gem rain','gem','rain',34,100,5],
+['Coin vortex','coin','vortex',42,100,5],
+['Bubble drift','bubble','drift',28,160,10],
+['Applause burst','clap','burst',30,135,4]];
+
+function draw(ctx,n,t){
+ const[,key,mode,N,size,P]=C[n],W=1920,H=1080;
+ ctx.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.width/W,0,0);
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ for(let i=0;i<N;i++){
+  const u=frac(t/P+i/N+rnd(i,9)*.6/N),a=rnd(i,1),b=rnd(i,2),c=rnd(i,3),w=TAU*t/L;
+  let x=W/2,y=1100-u*1050,s=size*(.55+b*.6),r=(a-.5)*.5+Math.sin(u*TAU*2+c*6)*.15,o=Math.min(1,u*9,(1-u)*3.5),sx=1;
+  s*=Math.min(1,.3+u*3);
+  if(mode=='column'){x+=Math.sin(u*7+w)*70+(a-.5)*230*u}
+  if(mode=='helix'){const q=u*TAU*2+(i%2)*Math.PI+w*2,z=Math.cos(q);x+=Math.sin(q)*(90+200*u);s*=1+z*.3;o*=.7+z*.3}
+  if(mode=='fountain'){x+=(a-.5)*1300*u;y=1120-(3.4+b)*u*(1-u*.72)*780;r=(c-.5)*5*u}
+  if(mode=='flame'){x+=(a-.5)*330*(1-u)+Math.sin(u*9+c*6)*45;s*=1.35-u;y=1060-u*850}
+  if(mode=='wave'){x=-100+u*2120;y=540+Math.sin(u*TAU*2-w*3)*230+(a-.5)*130}
+  if(mode=='pop'){x=250+a*1420;y=180+c*720-u*120;s*=u<.2?1+Math.sin(u/.2*Math.PI)*.45:1+Math.max(0,u-.85)*3;o=Math.min(1,u*12,(1-u)*7)}
+  if(mode=='rain'){x=120+a*1680+Math.sin(u*5+c*6)*40;y=-100+u*1280;sx=.35+.65*Math.abs(Math.cos(u*TAU*2+c*6));o=1}
+  if(mode=='vortex'){const q=a*TAU+u*TAU*2.5,d=40+u*520;x+=Math.cos(q)*d;y=850-u*620+Math.sin(q)*d*.32;s*=.45+u;sx=.15+.85*Math.abs(Math.cos(u*TAU*5+c*6))}
+  if(mode=='drift'){x=80+a*1760+Math.sin(u*TAU*3+c*6)*60;y=1200-u*1320;s*=.4+c*.9;o=.9*Math.min(1,u*8,(1-u)*8)}
+  if(mode=='burst'){const q=i*2.39996,d=(1-(1-u)**3)*(520+b*420);x+=Math.cos(q)*d;y=540+Math.sin(q)*d*.65+u*u*180}
+  if(o<=0)continue;
+  ctx.save();ctx.globalAlpha=o;ctx.translate(x,y);ctx.rotate(r);ctx.scale(sx,1);ctx.drawImage(S[key],-s/2,-s/2,s,s);ctx.restore();
+  if(mode=='gem'||(mode=='rain'&&i%5==0)){const g=Math.max(0,Math.sin(u*TAU*4+c*6))**8;ctx.globalAlpha=g;ctx.save();ctx.translate(x+s*.25,y-s*.25);poly(ctx,4,s*.35,s*.04,'#fff');ctx.restore();ctx.globalAlpha=1}
+ }
+}
+
+const $=id=>document.getElementById(id),stage=$('stage'),main=stage.getContext('2d');
+let cur=0,t=0,last=performance.now(),playing=true,rec=null,frame=0;
+const thumbs=C.map((c,n)=>{const btn=document.createElement('button'),cv=document.createElement('canvas');cv.width=320;cv.height=180;btn.append(cv,c[0]);btn.setAttribute('aria-pressed',n==0);
+ btn.onclick=()=>{if(rec)return;cur=n;t=0;thumbs.forEach((x,i)=>x.btn.setAttribute('aria-pressed',i==n));stage.scrollIntoView({block:'nearest'})};
+ $('grid').append(btn);const ctx=cv.getContext('2d');draw(ctx,n,2.7);return{btn,ctx}});
+const label=()=>$('play').textContent=playing?'Pause':'Play';label();
+$('play').onclick=()=>{playing=!playing;label()};
+
+let downloads=null;
+(async()=>{try{downloads=window.claude?.use?await window.claude.use('downloads'):null}catch(e){}})();
+
+$('save').onclick=()=>{
+ if(rec)return;
+ if(!window.MediaRecorder||!stage.captureStream){$('msg').textContent='This browser can’t record video. Try desktop Chrome.';return}
+ const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const parts=[],n=cur;t=0;last=performance.now();draw(main,n,0);
+ rec=new MediaRecorder(stage.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6});
+ rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=async()=>{
+  const data=new Blob(parts,{type}),filename=C[n][0].toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm');rec=null;$('save').disabled=false;
+  try{
+   if(downloads)await downloads.save({filename,data});
+   else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+   else{$('msg').textContent='Saving isn’t available in this view.';return}
+   $('msg').textContent='Saved '+filename;
+  }catch(e){$('msg').textContent='The video wasn’t saved. Press Save to record it again.'}
+ };
+ rec.start();$('save').disabled=true;
+};
+
+function loop(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(playing||rec)t+=dt;
+ if(rec&&rec.state=='recording'){$('msg').textContent='Recording, keep this tab open: '+Math.ceil(Math.max(0,L-t))+' s';if(t>=L)rec.stop()}
+ draw(main,cur,t%L);
+ if(playing&&!rec&&++frame%3==0)thumbs.forEach((x,n)=>draw(x.ctx,n,t%L));
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=main.canvas;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*20;draw(main,j,z);};};
+</script></body></html>

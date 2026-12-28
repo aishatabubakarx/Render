@@ -1,0 +1,60 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten energy forms</title>
+<meta name="claude:search" content="Three glowing abstract energy animations on black: a flux torus, a lotus field and a particle sphere. Pick one and record a ten second looping video.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#05020d;--ink:#ece6ff;--hot:#a98bff;--line:#2e2448;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:300 28px system-ui,sans-serif;margin:0 0 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#05020d}
+nav,.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#05020d}
+button:focus-visible{outline:2px solid var(--ink)}
+</style></head><body><main>
+<h1>Three energy forms</h1>
+<canvas id="c" width="1280" height="720" aria-label="Animated energy form"></canvas>
+<div class="bar"><button id="play">Pause</button><button id="full">Full screen</button><button id="rec" hidden>Record 10-second loop</button><span id="msg" role="status"></span></div>
+<nav id="nav"></nav>
+</main><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),T=Math.PI*2,$=i=>document.getElementById(i),{sin,cos}=Math;
+const h=n=>{const v=sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+// stroke a point function twice: a soft halo, then a bright core
+function glow(n,f,col,w=2,a=1){x.beginPath();for(let i=0;i<=n;i++){const p=f(i/n);x[i?'lineTo':'moveTo'](640+p[0],360+p[1])}x.strokeStyle=col;x.globalAlpha=a*.12;x.lineWidth=w*7;x.stroke();x.globalAlpha=a*.8;x.lineWidth=w;x.stroke()}
+function dot(px,py,r,col,a=1){x.globalAlpha=a*.15;x.fillStyle=col;x.beginPath();x.arc(640+px,360+py,r*3.5,0,T);x.fill();x.globalAlpha=a;x.beginPath();x.arc(640+px,360+py,r,0,T);x.fill()}
+const polar=(r,a)=>[cos(a)*r,sin(a)*r];
+const S=[
+['Veiled orb',u=>{for(let k=0;k<22;k++)glow(180,s=>{const a=s*T,w=sin(a*3+T*u+k*.13)*sin(a*5-T*u*2+k*.07);return polar(270-k*3.5-Math.abs(w)*k*4,a)},k%3?'#6d4cff':'#d65cff',1,.45);glow(180,s=>polar(272,s*T),'#e6dcff',2)}],
+['Gyroscope',u=>{for(let k=0;k<9;k++){const q=k*T/9+T*u,f=cos(T*u+k*.7);glow(140,s=>{const [a,b]=[cos(s*T)*280,sin(s*T)*280*f];return[a*cos(q)-b*sin(q),a*sin(q)+b*cos(q)]},k%2?'#35d8ff':'#ffb545',1.6)}dot(0,0,18+6*sin(T*u*4),'#ffffff')}],
+['Plasma arcs',u=>{for(let k=0;k<18;k++){const a=k*T/18+sin(T*u+k)*.5;glow(60,s=>{const j=sin(s*19+T*u*7+k*3)*14+sin(s*43-T*u*11+k)*7,[px,py]=polar(s*280,a),e=sin(s*Math.PI)*j;return[px-sin(a)*e,py+cos(a)*e]},k%3?'#4f8dff':'#c9f1ff',1.4,.5+.5*sin(T*u*3+k*2))}glow(120,s=>polar(284,s*T),'#4f8dff',3);dot(0,0,26,'#c9f1ff')}],
+['Particle sphere',u=>{for(let i=0;i<900;i++){const y=1-i/450,r=Math.sqrt(1-y*y),a=i*2.39996+T*u,z=sin(a)*r,m=270*(1+.12*sin(y*7+T*u*3));dot(cos(a)*r*m,y*m,1+(z+1),z>0?'#ff6fd8':'#7a5cff',.25+(z+1)*.35)}}],
+['Deep vortex',u=>{for(let k=0;k<30;k++)glow(90,s=>polar(12+s*s*330,k*T/30+(1-s)*6+T*u+sin(s*9-T*u*3+k)*.12),['#19e6b3','#1f8cff','#d9fff4'][k%3],1.2,.55)}],
+['Silk knot',u=>{for(let k=0;k<16;k++){const o=k*.045;glow(240,s=>{const a=s*T;return[sin(a*3+T*u+o)*300*cos(o),sin(a*4+o*2)*250+cos(a+T*u)*20]},k%2?'#ff4f8b':'#ff9a5c',1,.5)}}],
+['Binary pulse',u=>{const cs=[polar(190,T*u),polar(190,T*u+Math.PI)];cs.forEach(([cx,cy],j)=>{for(let k=0;k<9;k++)glow(100,s=>{const r=35+k*11+sin(s*T*6+T*u*(j?-3:3)+k)*7,p=polar(r,s*T);return[cx+p[0],cy+p[1]]},j?'#ff5cc8':'#4de1ff',1,1-k*.09)});for(let k=0;k<7;k++)glow(70,s=>[cs[0][0]+(cs[1][0]-cs[0][0])*s,cs[0][1]+(cs[1][1]-cs[0][1])*s+sin(s*Math.PI)*sin(s*9+T*u*5+k)*45],'#b9a6ff',1,.5)}],
+['Lotus field',u=>{for(let k=0;k<20;k++){const m=k/20;glow(240,s=>{const a=s*T;return polar((60+m*250)*(1+.22*sin(a*8+T*u*2+k*.35)),a+m*sin(T*u)*.9)},k<10?'#ffd36b':'#ff6a3d',1.1,1-m*.5)}}],
+['Echo ripples',u=>{for(let k=0;k<14;k++){const m=(k/14+u*2)%1;glow(160,s=>{const a=s*T;return[cos(a)*(20+m*560),sin(a)*(20+m*560)*.42+sin(a*6+T*u*3)*14*(1-m)-(1-m)*(1-m)*170+60]},'#7fffd4',2.5,sin(m*Math.PI))}dot(0,-110+sin(T*u*2)*12,22,'#e8fff8')}],
+['Flux torus',u=>{for(let k=0;k<48;k++){const q=k*T/48+T*u/4;glow(60,s=>{const b=s*T+T*u,R=230+cos(b)*95*(1+.2*sin(q*3+T*u*2));return[cos(q+s*.5)*R,sin(q+s*.5)*R*.55+sin(b)*95]},k%2?'#8d6bff':'#ff57b9',1,.6)}}]
+];
+S.splice(0,S.length,...['Flux torus','Lotus field','Particle sphere'].map(n=>S.find(s=>s[0]===n)));
+let cur=0,time=0,last=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#05020d';x.fillRect(0,0,1280,720);x.globalCompositeOperation='lighter';S[cur][1](time/10000%1)}
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');show(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();time=z*1000;draw();gg.restore();};};
+function show(i){cur=i;time=0;draw();[...$('nav').children].forEach((e,j)=>e.setAttribute('aria-pressed',i===j))}
+S.forEach((s,i)=>{const e=document.createElement('button');e.textContent=s[0];e.onclick=()=>show(i);$('nav').append(e)});
+const label=()=>$('play').textContent=run?'Pause':'Play';
+$('play').onclick=()=>{run=!run;label()};label();
+$('full').onclick=()=>c.requestFullscreen?.();
+show(0);
+requestAnimationFrame(function loop(now){if(run){time+=Math.min(now-last,50);draw()}last=now;requestAnimationFrame(loop)});
+(async()=>{const d={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};if(!window.MediaRecorder||!c.captureStream)return;
+const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)return;const b=$('rec');b.hidden=false;
+b.onclick=()=>{const name=S[cur][0].toLowerCase().replaceAll(' ','-'),parts=[],r=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:1e7});
+const lock=v=>[...$('nav').children,$('play'),b].forEach(e=>e.disabled=v);lock(true);time=0;run=true;label();$('msg').textContent='Recording…';
+r.ondataavailable=e=>parts.push(e.data);
+r.onstop=async()=>{lock(false);try{await d.save({filename:name+'.'+type.split('/')[1],data:new Blob(parts,{type})});$('msg').textContent='Saved'}catch(e){$('msg').textContent='Not saved. Record again to retry.'}};
+r.start();setTimeout(()=>r.stop(),10000)}})();
+</script></body></html>

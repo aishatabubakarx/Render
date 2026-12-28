@@ -1,0 +1,80 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten festive wave overlays</title>
+<meta name="claude:search" content="Ten animated decorative bands of swirl clouds, scales and waves with blossoms, lanterns, petals and sparks on black. Pause or save any as a ten-second video. Resembles Lunar New Year motion background overlays.">
+<style>
+:root{box-sizing:border-box;--bg:#f6f1ea;--fg:#2a0c10;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c0f12;--fg:#f8e9d2}}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f1ea;--fg:#2a0c10}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c0f12;--fg:#f8e9d2}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:20px}
+main{max-width:1000px;margin:auto}h1{font:700 clamp(28px,6vw,46px)/1.05 Georgia,serif;margin:0 0 12px}
+button{font:inherit;color:var(--fg);background:transparent;border:1.5px solid var(--fg);border-radius:20px;padding:4px 14px;cursor:pointer}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px;margin-top:18px}
+figure{margin:0}canvas{width:100%;display:block}figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+</style></head><body><main><h1>Ten festive wave overlays</h1><button id="pause">Pause</button><p id="msg" role="status"></p><div class="grid" id="grid"></div></main>
+<script>
+const W=426,H=240,TAU=Math.PI*2,S=Math.sin,C=Math.cos;
+// name, back colour, front colour, line colour, wave shape, floating ornament
+const V=[
+["Auspicious red","#8c0a10","#f0452a","#ffc45a","swirl","blossom"],
+["Jade river","#03453c","#18a77d","#f3e3a0","swirl","petal"],
+["Indigo tide","#0b1650","#2b74c9","#dff1ff","scale","spark"],
+["Golden harvest","#7a3d00","#f0a51c","#fff2b8","fan","spark"],
+["Plum winter","#35103f","#a83878","#ffd3ea","swirl","snow"],
+["Lantern night","#4b0612","#c4161c","#ffcf4d","scale","lantern"],
+["Peach spring","#b8456a","#ffa088","#fff4dc","fan","blossom"],
+["Ink and silver","#15181d","#59636f","#e8edf2","line","petal"],
+["Lotus pond","#06394a","#1c93a0","#ffc3d8","line","lotus"],
+["Firework crimson","#3d0206","#b00f20","#ffdc7a","fan","burst"]];
+const rnd=n=>{const x=S(n*91.7+13.1)*43758.5;return x-Math.floor(x)};
+const mix=(a,b,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,"0")).join("");
+function circle(g,x,y,r){g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+function unit(g,kind,x,y,r,dir){g.beginPath();g.arc(x,y,r,Math.PI,TAU);g.lineTo(x+r,y+r);g.lineTo(x-r,y+r);g.fill();g.beginPath();
+if(kind==="swirl"){for(let a=0;a<=1;a+=.02){const th=Math.PI+a*TAU*2*dir,k=r*(1-a*.85);g.lineTo(x+C(th)*k,y+S(th)*k)}}
+else if(kind==="scale")for(let k=r;k>3;k-=5){g.moveTo(x-k,y);g.arc(x,y,k,Math.PI,TAU)}
+else if(kind==="fan"){g.arc(x,y,r,Math.PI,TAU);for(let a=1;a<8;a++){const th=Math.PI+a*Math.PI/8;g.moveTo(x+C(th)*r*.3,y+S(th)*r*.3);g.lineTo(x+C(th)*r*.9,y+S(th)*r*.9)}}
+else{g.arc(x,y,r,Math.PI,TAU);g.moveTo(x-r*.7,y);g.bezierCurveTo(x-r*.3,y-r,x+r*.8,y-r*.4,x+r*.2,y-r*.1)}
+g.stroke()}
+function ornament(g,kind,i,t,line){
+let x=rnd(i)*W,y=150+rnd(i+40)*65;const s=3+rnd(i+80)*4,tw=.65+.35*S(t*4+i*2);
+g.save();g.globalAlpha=tw;g.shadowColor=line;g.shadowBlur=8;g.fillStyle=kind==="blossom"||kind==="snow"?"#fff1f4":line;
+if(kind==="petal"||kind==="snow"){y=95+(rnd(i+40)*145+t*(14+s*3))%145;x+=S(t*1.5+i)*14}
+g.translate(x,y);
+if(kind==="blossom"||kind==="lotus"){const n=kind==="lotus"?7:5;g.rotate(t*.4+i);for(let k=0;k<n;k++){g.rotate(TAU/n);g.beginPath();g.ellipse(0,-s*.8,s*.45,s*.85,0,0,TAU);g.fill()}g.fillStyle="#ffb52e";circle(g,0,0,s*.35)}
+else if(kind==="petal"){g.rotate(t*2+i);g.beginPath();g.ellipse(0,0,s,s*.45,0,0,TAU);g.fill()}
+else if(kind==="snow")circle(g,0,0,s*.4);
+else if(kind==="spark"){g.scale(tw,tw);g.beginPath();for(let k=0;k<8;k++){const r=k%2?s*.3:s*1.8,a=k*TAU/8;g.lineTo(C(a)*r,S(a)*r)}g.fill()}
+else if(kind==="lantern"){if(i<6){g.setTransform(g.getTransform().a,0,0,g.getTransform().d,0,0);g.translate(35+i*71,82+(i%2)*25+S(t*1.3+i)*5);g.rotate(S(t*1.7+i)*.08);g.globalAlpha=1;g.fillStyle="#d81f1f";g.beginPath();g.ellipse(0,0,14,12,0,0,TAU);g.fill();g.strokeStyle=line;g.lineWidth=1;for(const w of [4,10]){g.beginPath();g.ellipse(0,0,w,12,0,0,TAU);g.stroke()}g.fillStyle=line;g.fillRect(-6,-15,12,4);g.fillRect(-6,11,12,4);g.fillRect(-1,15,2,13)}}
+else if(i<7){const q=(t*.45+rnd(i))%1;g.translate(0,-90);g.globalAlpha=1-q;for(let k=0;k<18;k++){const a=k*TAU/18;circle(g,C(a)*q*38,S(a)*q*38+q*q*16,1.5)}}
+g.restore()}
+function draw(g,i,time){
+const [,back,front,line,kind,orn]=V[i],t=time%10;
+g.setTransform(g.canvas.width/W,0,0,g.canvas.height/H,0,0);g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
+for(let row=0;row<5;row++){
+const rise=1-Math.pow(1-Math.min(1,Math.max(0,(t-row*.22)/1.6)),3),r=19,dir=row%2?1:-1;
+const base=128+row*22+(1-rise)*130,drift=((t*9*dir+row*13)%(r*1.7*4)+r*1.7*4)%(r*1.7*4);
+const gr=g.createLinearGradient(0,base-r,0,base+60);gr.addColorStop(0,mix(back,front,row/5));gr.addColorStop(1,mix(back,front,(row+2)/6));
+g.fillStyle=gr;g.fillRect(0,base+r-2,W,H);g.strokeStyle=line;g.lineWidth=1.2;
+for(let k=-5;k<16;k++){const m=((k%4)+4)%4,x=k*r*1.7+drift,y=base+[0,-7,2,-3][m]+S(t*1.6+m*1.57+row)*2.5;g.fillStyle=gr;unit(g,kind,x,y,r,dir)}
+if(row===2&&t>1.5)for(let n=0;n<16;n++)ornament(g,orn,n,t,line)}
+const fade=Math.max(0,(t-9)/1);if(fade){g.globalAlpha=fade;g.fillStyle="#000";g.fillRect(0,0,W,H);g.globalAlpha=1}}
+const $=id=>document.getElementById(id),views=[];let T=4,last=0,busy=false,dl=null,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const label=()=>$("pause").textContent=paused?"Play":"Pause";label();$("pause").onclick=()=>{paused=!paused;label()};
+V.forEach(([name],i)=>{const f=document.createElement("figure");f.innerHTML=`<canvas width="852" height="480" role="img" aria-label="${name}"></canvas><figcaption>${name}<button hidden>Save video</button></figcaption>`;$("grid").append(f);const b=f.querySelector("button");b.onclick=()=>record(i);views.push({g:f.querySelector("canvas").getContext("2d"),b})});
+async function record(i){
+if(busy)return;busy=true;views.forEach(v=>v.b.disabled=true);$("msg").textContent=`Recording ${V[i][0]}, about 10 seconds. Keep this tab open.`;
+try{const c=document.createElement("canvas");c.width=852;c.height=480;const g=c.getContext("2d");draw(g,i,0);
+const type=["video/mp4","video/webm"].find(x=>MediaRecorder.isTypeSupported(x)),r=new MediaRecorder(c.captureStream(60),{mimeType:type,videoBitsPerSecond:5e6}),parts=[];
+r.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>r.onstop=ok);r.start();const t0=performance.now();
+await new Promise(ok=>{const tick=()=>{const t=(performance.now()-t0)/1000;draw(g,i,Math.min(t,9.999));t<10?requestAnimationFrame(tick):ok()};tick()});
+r.stop();await done;await dl.save({filename:`waves-${i+1}.${type.split("/")[1]}`,data:new Blob(parts,{type})});$("msg").textContent="Video saved."}
+catch(e){$("msg").textContent="The video was not saved. Try again, or screen-record it."}
+busy=false;views.forEach(v=>v.b.disabled=false)}
+(async()=>{try{dl=await window.claude?.use("downloads")}catch(e){}if(dl)views.forEach(v=>v.b.hidden=false)})();
+function loop(now){if(!paused&&last)T+=Math.min(.1,(now-last)/1000);last=now;views.forEach((v,i)=>{const q=v.g.canvas.getBoundingClientRect();if(!busy&&q.bottom>0&&q.top<innerHeight)draw(v.g,i,T)});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=views[j].g.canvas;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;draw(views[j].g,j,z);};};
+</script></body></html>

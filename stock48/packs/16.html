@@ -1,0 +1,98 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stardust Favourites</title>
+<meta name="claude:search" content="Five animated glitter trails on black that draw the year 2028, a rose, wedding rings, the word love and champagne glasses. Pick a clip, play or scrub it, and save it as a video.">
+
+<style>
+:root{--bg:#f7f4ee;--ink:#1f1a10;--soft:#6b6048;--line:#d8cfba;--acc:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#100d07;--ink:#f5eede;--soft:#ab9f83;--line:#383022;--acc:#ffc24a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#100d07;--ink:#f5eede;--soft:#ab9f83;--line:#383022;--acc:#ffc24a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Cormorant Garamond",Georgia,serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}
+h1{font-weight:600;font-size:2.5rem;margin:0 0 14px}
+#stage{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);padding:6px 16px;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+#msg{color:var(--soft);min-height:1.4em;margin:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+#list button{padding:0;border:0;text-align:left}
+#list canvas{width:100%;display:block;background:#000;border-bottom:3px solid transparent}
+#list [aria-pressed=true] canvas{border-color:var(--acc)}
+</style></head><body><main>
+<h1>Stardust Favourites</h1>
+<canvas id="stage" width="1920" height="1080" aria-label="Glitter drawing preview"></canvas>
+<div class="bar"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Timeline"><button id="save" hidden>Save video</button></div>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="pen"/></svg>
+<script>
+const TAU=Math.PI*2,{sin,cos,abs,pow,min,max,sqrt,log}=Math;
+const clamp=v=>max(0,min(1,v));
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const poly=a=>'M'+a.map(p=>p.map(Math.round).join(' ')).join('L');
+const digits=()=>[[330,2],[660,0],[990,2],[1320,8]].map(([x,d])=>d==2?`M${x} 420C${x} 300 ${x+260} 290 ${x+260} 440C${x+260} 560 ${x+40} 650 ${x} 750L${x+260} 750`:d==0?`M${x+130} 330C${x-40} 330 ${x-40} 750 ${x+130} 750C${x+300} 750 ${x+300} 330 ${x+130} 330`:`M${x+130} 540C${x+10} 540 ${x} 330 ${x+130} 330C${x+260} 330 ${x+250} 540 ${x+130} 540C${x-20} 540 ${x-20} 750 ${x+130} 750C${x+280} 750 ${x+280} 540 ${x+130} 540`).join('')+'M260 890C700 790 1200 960 1680 830';
+const star=(x,y,R)=>Array.from({length:11},(_,i)=>{const a=-TAU/4+i*TAU/10,d=i%2?R*.44:R;return[x+d*cos(a),y+d*sin(a)]});
+const rose=poly(Array.from({length:240},(_,i)=>{const a=i/239*TAU*3.5,r=(8+a*11)*(1+.09*sin(a*5));return[960+r*cos(a)*1.15,370+r*sin(a)*.9]}))+'C700 420 960 700 960 760C960 850 940 950 890 1100M955 830C800 700 660 760 650 800C720 900 880 900 955 830M958 790C1100 650 1260 690 1270 730C1210 850 1040 860 958 790';
+const glass=m=>{const X=x=>m?1920-x:x;return`M${X(690)} 250L${X(870)} 200C${X(930)} 420 ${X(890)} 560 ${X(800)} 580C${X(710)} 600 ${X(670)} 460 ${X(690)} 250M${X(820)} 578L${X(890)} 850M${X(810)} 875L${X(975)} 830M${X(712)} 370L${X(908)} 320`};
+const GOLD=['#fff6d0','#ffb22e','#c25c00'],ROSE=['#fff0ea','#ff9c86','#b33a55'],SILVER=['#ffffff','#b9ccf0','#4a5a8c'],ICE=['#eaffff','#46b4ff','#1438b0'],RUBY=['#ffe4e4','#ff3352','#8a0022'],VIOLET=['#fbeaff','#c064ff','#4c14a0'];
+const S=[
+['Love knot',GOLD,'M1960 640C1700 520 1500 620 1300 680C1150 730 980 880 970 940C960 1000 1030 990 1040 930C1050 850 990 790 900 720C650 560 520 440 540 300C570 130 850 110 960 300C1070 110 1350 130 1380 300C1400 460 1150 620 1000 740C850 860 750 830 620 760C430 660 300 620 -40 760'],
+['Two hearts, one line',ROSE,'M-40 700C200 640 330 760 560 830C300 650 200 520 240 390C300 220 500 240 560 400C640 200 950 200 970 420C980 600 760 740 560 830C800 900 1000 860 1130 780C900 620 870 500 930 390C1000 260 1180 270 1240 430C1300 230 1650 240 1680 450C1690 620 1400 770 1240 870C1450 950 1700 700 1960 720'],
+['Hello 2028',GOLD,digits()],
+['Written love',RUBY,'M200 720C380 700 620 420 600 290C585 200 500 250 480 400C455 580 460 760 560 760C650 760 720 700 760 630C800 550 920 550 920 640C920 740 820 790 780 730C740 660 800 580 880 590C940 600 970 610 1030 590C1050 660 1060 760 1100 760C1160 750 1200 640 1220 580C1230 640 1260 650 1300 640C1420 620 1500 560 1440 550C1360 540 1300 650 1340 720C1400 800 1560 740 1720 620'],
+['Shooting star',SILVER,'M-40 1020C400 1000 1100 900 960 120'+poly(star(960,500,380)).replace('M','L')+'C1200 80 1600 120 1960 -40'],
+['Butterfly flight',VIOLET,'M-40 900C300 1000 400 500 250 600C120 700 500 900 960 600C700 100 330 200 520 500C600 620 800 600 960 600C600 650 640 1000 820 900C920 840 950 700 960 650C970 700 1000 840 1100 900C1280 1000 1320 650 960 600C1120 600 1320 620 1400 500C1590 200 1220 100 960 580C940 450 880 300 820 280M960 580C980 450 1040 300 1100 280'],
+['Blooming rose',RUBY,rose],
+['Forever rings',GOLD,'M-40 760C250 760 420 900 820 760A260 260 0 1 1 821 760C900 800 1000 800 1100 760A260 260 0 1 1 1101 760C1400 680 1600 850 1960 700M1070 235L1030 185L1065 145L1135 145L1170 185L1130 235M1030 185L1170 185'],
+['Champagne toast',GOLD,glass(0)+glass(1)+'M960 170L960 70M920 180L860 100M1000 180L1060 100M300 960C700 880 1200 1050 1620 940'],
+['Moonlit wish',ICE,'M-40 880C300 850 600 950 900 850C500 700 550 200 950 150C780 330 850 680 1200 700C1130 830 1000 870 900 850C1200 850 1500 500 1960 560'+poly(star(1270,330,110))]];
+const pen=document.getElementById('pen');
+const clips=['Hello 2028','Blooming rose','Forever rings','Written love','Champagne toast'].map(n=>S.find(s=>s[0]==n)).map(([name,col,d],k)=>{pen.setAttribute('d',d);const L=pen.getTotalLength(),pts=Array.from({length:1201},(_,i)=>{const p=pen.getPointAtLength(L*i/1200);return[p.x,p.y]}),R=rng(31+k*53);
+const g=()=>sqrt(-2*log(R()+1e-6))*cos(TAU*R());
+const make=n=>Array.from({length:n},()=>[R(),g(),g(),R(),R()]);
+const glow=col.map(c=>{const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.14,c);q.addColorStop(.4,c+'44');q.addColorStop(1,c+'00');x.fillStyle=q;x.fillRect(0,0,64,64);return s});
+return{name,pts,glow,core:make(2000),dust:make(1100)}});
+function draw(c,s,t){
+const z=c.canvas.width/1920;c.setTransform(z,0,0,z,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,1920,1080);c.globalCompositeOperation='lighter';
+const head=clamp((t-.02)/.48),gone=clamp((t-.87)/.09),at=u=>s.pts[u*1200|0];
+function dot(x,y,size,a,n){if(a<=.02)return;c.globalAlpha=min(1,a);c.drawImage(s.glow[n],x-size/2,y-size/2,size,size)}
+for(const[u,gx,gy,a,b]of s.core){if(u>head||u<gone)continue;const p=at(u),fresh=1-clamp((head-u)*14),tw=pow(.5+.5*sin(TAU*(t*(14+b*20)+a)),3);
+dot(p[0]+gx*(5+fresh*14),p[1]+gy*(5+fresh*14),8+a*a*20+tw*(b>.93?46:8)+fresh*14,.45+.55*tw,b<.2?0:b<.82?1:2)}
+for(const[u,gx,gy,a,b]of s.dust){const p=at(u);
+for(const born of[.02+u*.48,.87+u*.09]){const age=(t-born)*12;if(age<=0||age>=3.2)continue;const d=1-pow(2.718,-age*1.4);
+dot(p[0]+gx*85*d+sin(age*3+a*9)*6,p[1]+gy*70*d+age*age*(6+a*14),6+b*b*22,(1-age/3.2)*(.4+.6*abs(sin(age*9+b*20))),a<.25?0:a<.8?1:2)}}
+if(head>0&&head<1){const p=at(head);dot(p[0],p[1],170,1,1);dot(p[0],p[1],70,1,0)}}
+const $=id=>document.getElementById(id),ctx=$('stage').getContext('2d');
+let cur=0,t=0,last=0,rec=null,dl=null,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!playing){t=.7;$('play').textContent='Play'}
+const btns=clips.map((s,k)=>{const b=document.createElement('button'),v=document.createElement('canvas');v.width=480;v.height=270;b.append(v,s.name);draw(v.getContext('2d'),s,.75);b.onclick=()=>{cur=k;if(playing)t=0;$('msg').textContent='';mark()};$('list').append(b);return b});
+function mark(){btns.forEach((b,i)=>b.setAttribute('aria-pressed',i==cur))}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('seek').oninput=e=>{playing=false;$('play').textContent='Play';t=+e.target.value};
+function loop(now){const dt=last?(now-last)/1000:0;last=now;
+if(rec){t=min(1,(now-rec.start)/12000);if(t>=1&&rec.m.state=='recording')rec.m.stop()}else if(playing)t=(t+min(dt,.1)/12)%1;
+draw(ctx,clips[cur],t);$('seek').value=t;requestAnimationFrame(loop)}
+function busy(v){for(const el of[$('play'),$('seek'),$('save'),...btns])el.disabled=v}
+$('save').onclick=()=>{
+const type=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+if(!type){$('msg').textContent='This browser can’t record video. Try Chrome, Edge or Safari on a computer.';return}
+const m=new MediaRecorder($('stage').captureStream(60),{mimeType:type,videoBitsPerSecond:20e6}),parts=[],s=clips[cur];
+m.ondataavailable=e=>parts.push(e.data);
+m.onstop=async()=>{rec=null;t=0;busy(false);const file=s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+(type.includes('mp4')?'.mp4':'.webm');
+try{await dl.save({filename:file,data:new Blob(parts,{type})});$('msg').textContent='Saved '+file}
+catch(e){$('msg').textContent=e.code=='declined'?'Save cancelled.':'Couldn’t save the video here. Open the page in a desktop browser and try again.'}};
+busy(true);$('msg').textContent='Recording 12 seconds. Keep this tab open.';
+draw(ctx,s,0);m.start();rec={m,start:performance.now()}};
+window.claude&&claude.use('downloads').then(d=>{if(d){dl=d;$('save').hidden=false}});
+mark();requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=ctx.canvas;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*12;draw(ctx,clips[j],u);};};
+</script></body></html>

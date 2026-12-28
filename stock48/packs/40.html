@@ -1,0 +1,60 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Three glitter trails</title>
+<meta name="claude:search" content="Three original looping animations of flowing gold glitter trails on glowing colored backdrops, 15 seconds each, drawn live in the browser. Pick a film, pause, view full screen or play all three.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f3f2f6;--fg:#1c1826;--line:#cbc7d6;--on:#6a3fd0;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15121d;--fg:#eeeaf6;--line:#3a3449;--on:#b99bff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15121d;--fg:#eeeaf6;--line:#3a3449;--on:#b99bff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}h1{font:500 28px/1.2 Georgia,serif;margin:0 0 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#000}
+#bar{height:3px;background:var(--on);width:0}
+.c{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--on);color:var(--on)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}#list button{text-align:left}
+</style></head><body><main>
+<h1>Three glitter trails</h1>
+<canvas id="v" width="1280" height="720" aria-label="Animated film"></canvas><div id="bar"></div>
+<div class="c"><button id="play">Pause</button><button id="all" aria-pressed="false">Play all three</button><button id="full">Full screen</button></div>
+<div id="list"></div></main>
+<script>
+const cv=document.getElementById('v'),g=cv.getContext('2d'),W=1280,H=720,T=Math.PI*2,S=Math.sin,C=Math.cos;
+const R=n=>{const x=S(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},F=x=>x-Math.floor(x);
+const sprites={};
+function dot(x,y,r,c,a=1){if(a<=0||r<=0)return;let s=sprites[c];if(!s){s=sprites[c]=document.createElement('canvas');s.width=s.height=64;const k=s.getContext('2d'),q=k.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.14,c);q.addColorStop(.4,c+'44');q.addColorStop(1,c+'00');k.fillStyle=q;k.fillRect(0,0,64,64)}g.globalAlpha=Math.min(1,a);g.drawImage(s,x-r,y-r,r*2,r*2);g.globalAlpha=1}
+function line(p,c,w,a=1){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.globalAlpha=1}
+function bg(a,b){const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,W,H)}
+function dust(u,c,n=140){for(let i=0;i<n;i++)dot(R(i)*W,F(R(i+9)+u*(1+i%2))*H,2+R(i+3)*4,c,.25+.25*S(T*(u*(3+i%5)+R(i))))}
+
+const bz=(...P)=>f=>{const m=1-f,k=[m*m*m,3*m*m*f,3*m*f*f,f*f*f];return[0,1].map(j=>k.reduce((v,w,i)=>v+w*P[i][j],0))};
+const GD=['#ffb52e','#ff8a1e','#ffe6a3'];
+function backdrop(u,[top,low,light],lx,ly){bg(low,top);const q=g.createRadialGradient(lx,ly,0,lx,ly,800);q.addColorStop(0,light);q.addColorStop(1,'#000');g.globalAlpha=.55+.06*S(T*u*2);g.fillStyle=q;g.fillRect(0,0,W,H);g.globalAlpha=1;
+for(let i=0;i<45;i++){g.globalAlpha=.035+.035*S(T*(u*(1+i%3)+R(i)));g.fillStyle=light;g.beginPath();g.arc(R(i+71)*W+S(T*u+i)*40,R(i+72)*H+C(T*u+i*2)*30,8+R(i+73)*26,0,T);g.fill()}g.globalAlpha=1}
+function glint(x,y,r,c,a){dot(x,y,r,c,a);line([[x-r*1.3,y],[x+r*1.3,y]],'#fff1c8',1,a*.7);line([[x,y-r*1.3],[x,y+r*1.3]],'#fff1c8',1,a*.7)}
+function trail(u,path,wid,cols=GD,n=4200,seed=0,open=true){for(let j=0;j<n;j++){const i=j+seed*9973,f=F(R(i)+u*(1+(i%7==0))),p=path(f),q=path(f+.003),dx=q[0]-p[0],dy=q[1]-p[1],m=Math.hypot(dx,dy)||1,
+o=(R(i+1)+R(i+2)+R(i+3)-1.5)*wid(f)+S(T*(u*3+R(i+4)))*6,x=p[0]-dy/m*o,y=p[1]+dx/m*o+S(T*(u*2+R(i+5)))*5,tw=Math.pow(.5+.5*S(T*(u*(5+i%11)+R(i+6))),3),a=(open?Math.min(1,f*14,(1-f)*14):1)*Math.max(.15,1-Math.abs(o)/(wid(f)*1.3));
+if(j%90==0)glint(x,y,9+tw*22,cols[0],a*(.35+.65*tw));else if(j%14==0)dot(x,y,5+R(i+8)*9,cols[j%3],a*(.3+.7*tw));else{g.globalAlpha=a*(.3+.7*tw);g.fillStyle=cols[j%3];const d=1+R(i+9)*2.2+tw*1.5;g.fillRect(x,y,d,d)}}g.globalAlpha=1}
+const ell=(cx,cy,rx,ry,tl=0,ph=0)=>f=>{const a=f*T+ph,x=C(a)*rx,y=S(a)*ry;return[cx+x*C(tl)-y*S(tl),cy+x*S(tl)+y*C(tl)]};
+const PUR=['#6c00a8','#120024','#8a10d0'];
+const films=[
+['Starfall arcs',u=>{backdrop(u,['#0d2158','#02050f','#284aa8'],1200,0);for(let k=0;k<5;k++){const x=420+k*230;trail(u,bz([x+260,-80],[x-40,110],[x-330,380],[x-560,800]),f=>6+f*46,GD,1100,k)}}],
+['Sapphire crossing',u=>{backdrop(u,['#0a3a9a','#020818','#1c6cff'],640,360);trail(u,bz([-80,620],[420,640],[800,80],[1360,110]),f=>30+50*S(f*Math.PI),GD,3200);trail(u,bz([-80,110],[500,60],[780,660],[1360,610]),f=>20+40*S(f*Math.PI),['#cfe6ff','#77b8ff','#ffffff'],2600,1)}],
+['Gilded frame',u=>{backdrop(u,['#2a1038','#0b0410','#5a2478'],640,360);trail(u,f=>{const a=f*T,c=C(a),d=S(a);return[640+Math.sign(c)*Math.pow(Math.abs(c),.25)*545,360+Math.sign(d)*Math.pow(Math.abs(d),.25)*285]},f=>12+55*Math.pow(.5+.5*S(T*(f*2-u*2)),3),GD,6000,0,false)}]];
+
+let cur=0,t=0,last=null,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,all=false;
+const $=id=>document.getElementById(id),btns=films.map((f,i)=>{const b=document.createElement('button');b.textContent=f[0];b.onclick=()=>pick(i);$('list').append(b);return b});
+function pick(i){cur=i;t=playing?0:6;btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));draw()}
+function draw(){g.globalCompositeOperation='source-over';g.save();const q=films[cur][1];q(F(t/15));g.restore();$('bar').style.width=t/15*100+'%'}
+const baseBg=bg;bg=(a,b)=>{g.globalCompositeOperation='source-over';baseBg(a,b);g.globalCompositeOperation='lighter'};
+function tick(n){if(playing&&last!==null){t+=Math.min(.1,(n-last)/1000);if(t>=15){if(all)pick((cur+1)%films.length);else t%=15}draw()}last=n;requestAnimationFrame(tick)}
+function label(){$('play').textContent=playing?'Pause':'Play'}
+$('play').onclick=()=>{playing=!playing;label()};
+$('all').onclick=e=>{all=!all;e.target.setAttribute('aria-pressed',all);if(all){playing=true;label();pick(0)}};
+$('full').onclick=()=>{cv.requestFullscreen&&cv.requestFullscreen().catch(()=>{})};
+cv.style.objectFit='contain';label();pick(0);requestAnimationFrame(tick);
+
+;window.prepare=async(j,ww,hh)=>{let cc=cv;pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*15;gg.save();t=z;draw();gg.restore();};};
+</script></body></html>

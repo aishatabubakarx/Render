@@ -1,0 +1,97 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glow Frames: ten looping overlays</title>
+<meta name="claude:search" content="Ten animated particle frame overlays on black, including gold bokeh, snow, fireflies, embers, confetti and aurora. Pick a loop, watch it full screen, or record it as a 20 second video.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#000;--fg:#f3efe6;--dim:#9b958a;--line:#34312b;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:400 28px Georgia,serif;margin:0 0 12px}
+canvas{width:100%;aspect-ratio:16/9;display:block;background:#000;border:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+button{background:#000;color:var(--fg);border:1px solid var(--line);padding:10px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--fg)}button:focus-visible{outline:2px solid #ffc24a}button:disabled{opacity:.5}
+#msg{color:var(--dim)}
+</style></head><body><main>
+<h1>Glow Frames</h1>
+<canvas id="c" width="1920" height="1080" aria-label="Animated frame overlay"></canvas>
+<nav id="nav"></nav>
+<button id="full">Full screen</button> <button id="rec" hidden>Record 20s video</button>
+<p id="msg">Each loop is 20 seconds, seamless, with a clear centre for your text.</p>
+</main><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=1920,H=1080,T=Math.PI*2;
+const $=id=>document.getElementById(id);
+let seed=1;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const fr=x=>x-Math.floor(x),mix=a=>a[R()*a.length|0];
+// point near the border; depth is biased toward the edge
+function edge(d){const p=R()*(W+H)*2,k=Math.pow(R(),2.2)*d;
+ if(p<W)return[p,k];if(p<W*2)return[p-W,H-k];if(p<W*2+H)return[k,p-W*2];return[W-k,p-W*2-H]}
+const cache={};
+function sprite(col,kind){const key=col+kind;if(cache[key])return cache[key];
+ const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d');
+ const q=x.createRadialGradient(64,64,0,64,64,64);
+ if(kind=='disc'){q.addColorStop(0,col);q.addColorStop(.6,col);q.addColorStop(.72,col+'88');q.addColorStop(1,col+'00')}
+ else{q.addColorStop(0,'#fff');q.addColorStop(.12,col);q.addColorStop(.4,col+'44');q.addColorStop(1,col+'00')}
+ x.fillStyle=q;x.fillRect(0,0,128,128);return cache[key]=s}
+function dot(x,y,r,col,a,kind='glow'){g.globalAlpha=Math.max(0,Math.min(1,a));g.drawImage(sprite(col,kind),x-r,y-r,r*2,r*2)}
+function make(n,d,cols){return Array.from({length:n},()=>{const[x,y]=edge(d);return{x,y,c:mix(cols),s:R(),p:R(),k:1+(R()*3|0),big:R()<.14}})}
+const tw=(o,u)=>.55+.45*Math.sin(T*(u*(o.k+2)+o.p));
+const bokeh=(n,cols,d=230)=>{const P=make(n,d,cols);return u=>{for(const o of P){const a=T*(u*o.k+o.p),x=o.x+Math.cos(a)*24,y=o.y+Math.sin(a)*24;
+ o.big?dot(x,y,9+o.s*18,o.c,.35+.5*tw(o,u),'disc'):dot(x,y,4+o.s*12,o.c,tw(o,u))}}};
+// vertical travel: dir 1 falls, -1 rises
+const drift=(n,cols,dir,side,sz)=>{const P=make(n,1,cols).map(o=>{const s=R()<side;o.x=s?(R()<.5?0:W)+(R()-.5)*520:R()*W;o.side=s;return o});
+ return u=>{for(const o of P){const v=fr(o.p+dir*u*o.k),y=v*(H+80)-40,x=o.x+Math.sin(T*(u*o.k*2+o.s))*30;
+ let a=o.side?1:Math.pow(Math.abs(v-.5)*2,4);dot(x,y,sz*(.3+o.s*o.s),o.c,a*tw(o,u))}}};
+function star(x,y,r,col,a){dot(x,y,r*.6,col,a);g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke()}
+function stars(){const P=make(230,210,['#8fc4ff','#d6eaff','#4a7dff']),B=bokeh(260,['#3d6dff','#86b7ff']);
+ return u=>{B(u);for(const o of P){const a=Math.pow(Math.max(0,Math.sin(T*(u*o.k*3+o.p))),4);star(o.x,o.y,8+o.s*o.s*55*a,o.c,a)}}}
+function comets(){const B=bokeh(220,['#ff3fd0','#37e6ff'],130),m=55,w=W-2*m,h=H-2*m,L=2*(w+h);
+ const at=v=>{let d=fr(v)*L;if(d<w)return[m+d,m];d-=w;if(d<h)return[W-m,m+d];d-=h;if(d<w)return[W-m-d,H-m];return[m,H-m-(d-w)]};
+ return u=>{B(u);for(let c=0;c<4;c++)for(let i=0;i<110;i++){const[x,y]=at(u*2+c/4-i*.0016),f=1-i/110;dot(x,y,4+f*24,c%2?'#37e6ff':'#ff3fd0',f*f*.8)}}}
+function confetti(){const P=make(420,1,['#ff5d73','#ffd23f','#3bceac','#5da9ff','#b98bff']).map(o=>{o.x=(R()<.5?R()**1.8*330:W-R()**1.8*330);return o});
+ return u=>{for(const o of P){const y=fr(o.p+u*o.k)*(H+80)-40;g.save();g.translate(o.x+Math.sin(T*(u*4+o.s))*25,y);g.rotate(T*(u*o.k*3+o.s));g.scale(1,Math.cos(T*(u*8+o.p)));
+ g.globalAlpha=.95;g.fillStyle=o.c;g.fillRect(-8,-13,9+o.s*10,22);g.restore()}}}
+function aurora(){const B=bokeh(260,['#7dffc8','#b7a1ff'],190),C=['#19f0a0','#22b8ff','#8a5cff'];
+ return u=>{for(let e=0;e<2;e++)for(let j=0;j<3;j++)for(let x=0;x<=W;x+=12){const w=Math.sin(x*.004+T*(u*(j+1))+j*2+e)+Math.sin(x*.011-T*u*2+j),hh=130+w*55+j*25;
+ const q=g.createLinearGradient(0,e?H:0,0,e?H-hh:hh);q.addColorStop(0,C[j]);q.addColorStop(1,C[j]+'00');g.globalAlpha=.2+.08*w;g.fillStyle=q;g.fillRect(x,e?H-hh:0,13,hh)}B(u)}}
+function hex(){const P=make(170,250,['#ff6b9d','#ffc46b','#6bffd5','#6ba8ff','#c78bff']);
+ return u=>{for(const o of P){const a=T*(u*o.k+o.p),r=12+o.s*o.s*52,x=o.x+Math.cos(a)*40,y=o.y+Math.sin(a)*40;g.beginPath();
+ for(let i=0;i<6;i++)g.lineTo(x+r*Math.cos(i*T/6+.3),y+r*Math.sin(i*T/6+.3));g.closePath();g.fillStyle=g.strokeStyle=o.c;g.globalAlpha=.3*tw(o,u);g.fill();g.globalAlpha=.7*tw(o,u);g.lineWidth=2;g.stroke()}}}
+const list=[
+['Gold dust',()=>bokeh(1100,['#ffb524','#ffd45a','#ff8c12','#fff0b0'])],
+['Silver snow',()=>drift(800,['#ffffff','#cfe4ff','#a9bdd6'],1,.75,16)],
+['Sapphire sparkle',stars],
+['Neon comets',comets],
+['Emerald fireflies',()=>bokeh(520,['#7dff4f','#2fe08a','#d8ff6a'],300)],
+['Rising embers',()=>drift(1000,['#ff4a12','#ff8a1f','#ffd05a'],-1,.55,15)],
+['Champagne bubbles',()=>drift(330,['#f6dca0','#ffe9c4','#d9b36a'],-1,.85,30)],
+['Party confetti',confetti],
+['Aurora edge',aurora],
+['Prism hexagons',hex]];
+let draw,start=0,busy=false;
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');pick(j);cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1920,0,0,ww/1920,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*20;gg.save();frame(start+z*1000);gg.restore();};};
+function pick(i){seed=1234+i*977;draw=list[i][1]();start=performance.now();[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));cur=i}
+let cur=0;
+list.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l[0];b.onclick=()=>{if(!busy)pick(i)};$('nav').append(b)});
+function frame(now){g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='lighter';draw(fr((now-start)/20000));requestAnimationFrame(frame)}
+pick(0);requestAnimationFrame(frame);
+$('full').onclick=()=>cv.requestFullscreen&&cv.requestFullscreen();
+(async()=>{let dl=null;try{dl=await window.claude?.use('downloads')}catch(e){}
+ const local=!window.claude;if(!(dl||local)||!window.MediaRecorder||!cv.captureStream)return;
+ const rec=$('rec'),msg=$('msg');let file=null;rec.hidden=false;
+ async function save(){try{if(dl)await dl.save(file);else{const a=document.createElement('a');a.href=URL.createObjectURL(file.data);a.download=file.filename;a.click()}
+  msg.textContent='Saved '+file.filename;file=null;rec.textContent='Record 20s video'}catch(e){msg.textContent='Not saved. Press Save video to try again.'}}
+ rec.onclick=()=>{if(file)return save();busy=true;rec.disabled=true;
+  const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const m=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:12e6}),parts=[];
+  m.ondataavailable=e=>parts.push(e.data);
+  m.onstop=()=>{busy=false;rec.disabled=false;file={filename:list[cur][0].toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm'),data:new Blob(parts,{type:type.split(';')[0]})};
+   rec.textContent='Save video';msg.textContent='Recording ready.'};
+  start=performance.now();m.start();msg.textContent='Recording. Keep this tab visible for 20 seconds.';setTimeout(()=>m.stop(),20000)};
+})();
+</script></body></html>

@@ -1,0 +1,72 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten nebula fly-throughs</title>
+<meta name="claude:search" content="Ten animated space nebula zoom-through scenes with sample images, including golden cloud, tunnels, spiral and pillars. Pick a picture to play it and record a ten second video.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#06070d;--ink:#eee9df;--hot:#ffc24d;--line:#2a2d3d;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:400 26px Georgia,serif;margin:0 0 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:5px;padding:8px 12px;cursor:pointer}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+nav button{padding:4px;text-align:left}
+nav img{display:block;width:100%}
+button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+button:focus-visible{outline:2px solid var(--ink)}
+</style></head><body><main>
+<h1>Ten nebula fly-throughs</h1>
+<canvas id="c" width="1280" height="720" aria-label="Animated nebula"></canvas>
+<div class="bar"><button id="play">Pause</button><button id="full">Full screen</button><button id="rec">Record 10-second video</button><span id="msg" role="status"></span></div>
+<nav id="nav"></nav>
+</main><script>
+const S=[{"n": "Golden cloud", "k": "cloud", "c": ["3a0d05", "d07a0c", "ffd85a", "06171c"], "img": ""}, {"n": "Blue nursery", "k": "cloud", "c": ["07103a", "1f62c8", "bfe8ff", "02040f"], "img": ""}, {"n": "Crimson tunnel", "k": "tunnel", "c": ["1c0208", "b01830", "ff9a6a", "0a0206"], "img": ""}, {"n": "Emerald veil", "k": "river", "c": ["03211c", "0f9a6a", "d4ff9a", "010a0c"], "img": ""}, {"n": "Violet spiral", "k": "spiral", "c": ["150530", "7a2fd0", "ffb8f4", "05020f"], "img": ""}, {"n": "Teal pillars", "k": "pillars", "c": ["1a0d08", "8a4a26", "7fe6dc", "031218"], "img": ""}, {"n": "Ember river", "k": "river", "c": ["200400", "d2420a", "ffe08a", "080304"], "img": ""}, {"n": "Ice halo", "k": "halo", "c": ["0a2036", "4fa6d8", "ffffff", "010610"], "img": ""}, {"n": "Rose walls", "k": "walls", "c": ["2a0620", "d23f86", "ffd9c8", "0b0310"], "img": ""}, {"n": "Solar tunnel", "k": "tunnel", "c": ["231003", "a86a08", "fff0b0", "050308"], "img": ""}];
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i),W=1920,H=1080,N=7,T=Math.PI*2;
+let seed=1;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const clip=v=>v<0?0:v>1?1:v,ss=(a,b,v)=>{const t=clip((v-a)/(b-a));return t*t*(3-2*t)},g=(v,w)=>Math.exp(-((v/w)**2));
+function fbm(oct,base){const a=new Float32Array(W*H);let amp=1,tot=0;for(let o=0;o<oct;o++){const gy=base*2**o,gx=Math.ceil(gy*1.78),q=Float32Array.from({length:(gx+2)*(gy+2)},R);
+for(let y=0;y<H;y++){const v=y/H*gy,j=v|0,f=ss(0,1,v-j);for(let i=0;i<W;i++){const u=i/W*gx,k=u|0,e=ss(0,1,u-k),p=j*(gx+2)+k,t=q[p]+(q[p+1]-q[p])*e,b=q[p+gx+2]+(q[p+gx+3]-q[p+gx+2])*e;a[y*W+i]+=amp*(t+(b-t)*f)}}tot+=amp;amp*=.55}
+for(let i=0;i<a.length;i++)a[i]/=tot;return a}
+function shape(kind,i,X,Y){const r=Math.hypot(X,Y),A=Math.atan2(Y,X),ph=i*T/N;switch(kind){
+case'cloud':return g(Math.hypot(X-.45*Math.cos(ph*2),Y-.3*Math.sin(ph*3)),.6);
+case'tunnel':return g(r-.75,.32);
+case'spiral':return g(r-.65,.45)*ss(-.3,.9,Math.cos(2*A+r*5+ph));
+case'pillars':return(g(X-.8*Math.cos(ph*3),.2)+g(X+.55*Math.sin(ph*2),.14))*ss(-.9,.3,Y);
+case'river':return g(Y-.35*Math.sin(X*2.5+ph)-.15,.27);
+case'walls':return g(Math.abs(X)-1,.42);
+default:return g(r-.55,.13)+.5*g(r,.2)*(i%3==0)}}
+function layer(k,i,kind,cols){seed=1000+k*97+i*13;const wx=fbm(5,3),wy=fbm(5,3),n=fbm(7,4),det=fbm(6,6),d=new Float32Array(W*H);
+for(let y=0;y<H;y++)for(let i2=0;i2<W;i2++){const p=y*W+i2,sx=Math.min(W-1,Math.max(0,i2+(wx[p]-.5)*390|0)),sy=Math.min(H-1,Math.max(0,y+(wy[p]-.5)*390|0)),X=(i2-W/2)/(H/2),Y=(y-H/2)/(H/2),m=shape(kind,i,X,Y);
+d[p]=ss(.34,.72,n[sy*W+sx]*.95+m*.42-.2)*ss(.04,.4,m)*ss(0,.22,1-Math.abs(X)/(W/H))*ss(0,.22,1-Math.abs(Y))}
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'),im=cx.createImageData(W,H),[a,b,h]=cols.map(s=>[0,2,4].map(j=>parseInt(s.slice(j,j+2),16)));
+for(let p=0;p<W*H;p++){const l=clip((d[p]-(d[p-14*W-9]||0))*1.7+.4+(det[p]-.5)*1.6),lo=l<.55,t=lo?l/.55:(l-.55)/.45;for(let j=0;j<3;j++){const v=lo?a[j]+(b[j]-a[j])*t:b[j]+(h[j]-b[j])*t;im.data[p*4+j]=285*(1-Math.exp(-1.45*v/255))}im.data[p*4+3]=d[p]*237}
+cx.putImageData(im,0,0);return cv}
+const star=document.createElement('canvas');star.width=star.height=32;{const q=star.getContext('2d'),r=q.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.15,'#fff');r.addColorStop(.35,'#ffdc9a55');r.addColorStop(1,'#ffdc9a00');q.fillStyle=r;q.fillRect(0,0,32,32)}
+seed=7;const stars=Array.from({length:300},(_,j)=>[R()*T,30+R()*(j<40?150:420),R(),j<40?14+R()*16:3+R()*5]);
+let cur=0,L=[],time=0,last=0,busy=false,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawStars(u,near){x.globalCompositeOperation='lighter';stars.forEach(([a,r,ph,s],j)=>{if((j<40)!==near)return;const p=(ph+u)%1,d=r*14**p,z=s*(.5+p*(near?2:1));x.globalAlpha=Math.min(1,p*4,(1-p)*5);x.drawImage(star,640+Math.cos(a)*d-z/2,360+Math.sin(a)*d-z/2,z,z)});x.globalCompositeOperation='source-over'}
+function draw(){const u=time/10000%1;x.globalAlpha=1;x.fillStyle='#'+S[cur].c[3];x.fillRect(0,0,1280,720);drawStars(u,false);
+L.map((l,i)=>[(i/N+u)%1,l,i]).sort((a,b)=>a[0]-b[0]).forEach(([p,l,i])=>{const s=.32*15**p;x.save();x.globalAlpha=ss(0,.3,p)*(1-ss(.62,1,p));x.translate(640,360);x.rotate(-((i*47%30-15)+6*Math.sin(T*u)+p*14)*Math.PI/180);x.drawImage(l,-640*s,-360*s,1280*s,720*s);x.restore()});drawStars(u,true)}
+function show(k){if(busy)return;cur=k;$('msg').textContent='Building the clouds…';[...$('nav').children].forEach((e,j)=>e.setAttribute('aria-pressed',k===j));
+setTimeout(()=>{if(k!==cur)return;L=[...Array(N)].map((_,i)=>layer(k,i,S[k].k,S[k].c));time=3000;draw();$('msg').textContent=''},30)}
+S.forEach((s,k)=>{const e=document.createElement('button'),m=new Image();m.src=s.img;m.alt='';e.append(m,s.n);e.onclick=()=>{show(k);c.scrollIntoView({block:'nearest'})};$('nav').append(e)});
+const label=()=>$('play').textContent=run?'Pause':'Play';
+$('play').onclick=()=>{run=!run;label()};label();
+$('full').onclick=()=>c.requestFullscreen?.();
+
+requestAnimationFrame(function loop(now){if(run&&L.length){time+=Math.min(now-last,50);draw()}last=now;requestAnimationFrame(loop)});
+const anchor={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
+$('rec').onclick=async()=>{const type=window.MediaRecorder&&c.captureStream&&['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+const d=window.claude?await window.claude.use?.('downloads'):anchor;
+if(!type||!d){$('msg').textContent='Recording is not available in this browser. Use your screen recorder.';return}
+const name=S[cur].n.toLowerCase().replaceAll(' ','-'),parts=[],r=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:1e7});
+const lock=v=>{busy=v;[...document.querySelectorAll('button')].forEach(e=>e.disabled=v)};lock(true);time=0;run=true;label();$('msg').textContent='Recording…';
+r.ondataavailable=e=>parts.push(e.data);
+r.onstop=async()=>{lock(false);try{await d.save({filename:name+'.'+type.split('/')[1],data:new Blob(parts,{type})});$('msg').textContent='Saved'}catch(e){$('msg').textContent='Not saved. Record again to retry.'}};
+r.start();setTimeout(()=>r.stop(),10000)};
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');cur=j;L=[...Array(N)].map((_,a)=>layer(j,a,S[j].k,S[j].c));cc.width=ww;cc.height=hh;const gg=cc.getContext('2d');gg.setTransform(ww/1280,0,0,ww/1280,0,0);gg.imageSmoothingQuality='high';
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;gg.save();time=z*1000;draw();gg.restore();};};
+</script></body></html>

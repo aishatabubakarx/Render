@@ -1,0 +1,132 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thirty glowing particle trails</title>
+<meta name="claude:search" content="Thirty animated streams of glowing hearts, stars, snowflakes, butterflies, notes and other shapes flowing along curves on black. Pause or save each as a ten-second looping video. Resembles sparkle overlay footage.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#140b12;--fg:#ffeaf2;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:20px}
+main{max-width:1000px;margin:auto}h1{font:italic 700 clamp(28px,6vw,44px)/1.1 Georgia,serif;margin:0 0 12px}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--fg);border-radius:20px;padding:4px 14px;cursor:pointer}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+figure{margin:0}canvas{width:100%;display:block}figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+</style></head><body><main><h1>Thirty glowing particle trails</h1><button id="pause">Pause</button><p id="msg" role="status"></p><div class="grid" id="grid"></div></main>
+<script>
+const W=640,H=360,TAU=Math.PI*2,S=Math.sin,C=Math.cos;
+// name, shape, path, colours, band width
+const V=[
+["Rose heart swoosh","heart","swoosh",["#ff2e6c","#ff7aa8","#ffd9e8"],75],
+["Golden star ribbon","star","ribbon",["#ffb300","#ffd966","#fff6d0"],55],
+["Winter snow arc","snow","arc",["#7cc8ff","#cbeaff","#ffffff"],65],
+["Butterfly eight","butterfly","eight",["#8a5bff","#38d5ff","#f2b8ff"],30],
+["Music in motion","note","wave",["#00e0a4","#7dffdc","#fff27a"],45],
+["Blossom spiral","petal","spiral",["#ff9ab5","#ffc9d6","#fff0f3"],26],
+["Bubble helix","bubble","helix",["#2fb6ff","#66f0ff","#d8fbff"],18],
+["Firefly ring","dot","ring",["#c8ff3d","#f4ff9a","#ffd23f"],42],
+["Confetti fountain","confetti","fountain",["#ff4d4d","#4da6ff","#ffd11a","#4cd964"],40],
+["Big heartbeat","heart","heart",["#ff0f47","#ff5c8a","#ffc2d4"],20],
+["Autumn leaf fall","leaf","diagonal",["#ff7a1a","#ffb02e","#d94a20"],75],
+["Diamond zigzag","diamond","zigzag",["#9fe8ff","#ffffff","#c9b8ff"],28],
+["Moonlit smile","moon","smile",["#ffe9a3","#fff8dc","#a9b8ff"],45],
+["Paw print trail","paw","scurve",["#ffb27a","#ffe0c2","#ff8f66"],35],
+["Lucky clovers","clover","tornado",["#2fd46a","#8dff9e","#e2ffc4"],22],
+["Neon ring orbit","ring","orbit",["#ff2bd6","#22e6ff","#9d5cff"],18],
+["Prism triangles","triangle","lissajous",["#ff4d6d","#ffd60a","#3ddc97","#4895ef"],20],
+["Fairy sparkle burst","spark","burst",["#ffd1f7","#fff3a8","#bdf4ff"],20],
+["Feather drift","feather","drift",["#dfe8ff","#ffffff","#b7c4e8"],60],
+["Silver rainfall","drop","rain",["#6fb8ff","#b9ddff","#e8f6ff"],20],
+["Party balloons","balloon","rise",["#ff5964","#35a7ff","#ffe74c","#6bf178"],25],
+["Royal crowns","crown","mountain",["#ffc21a","#ffe58a","#ff9d00"],32],
+["Rose curve bloom","petal","rose",["#ff3d81","#ff9ec4","#c86bff"],16],
+["Starlit outline","spark","pentagram",["#ffe066","#ffffff","#ffb347"],14],
+["Twin wave hearts","heart","twin",["#ff4f9a","#b15cff","#ffd0ea"],28],
+["Emerald fan","leaf","fan",["#00c985","#7affc8","#d4ff6b"],15],
+["Ice diamond frame","diamond","frame",["#4fd2ff","#c5f2ff","#ffffff"],22],
+["Ocean bubbles","bubble","rise",["#1fd1c2","#8ff5e6","#e0fffb"],60],
+["Galaxy arms","dot","galaxy",["#8f7bff","#ff86c8","#7fe3ff","#fff1b8"],24],
+["Sunset music","note","smile",["#ff6b35","#ff3d7f","#ffd23f"],50]];
+const rnd=n=>{const x=S(n*127.1+31.7)*43758.5;return x-Math.floor(x)};
+const P={
+swoosh:u=>[-60+u*680,130+S(u*2.5+.25)*150-u*u*70],
+ribbon:u=>[-40+u*720,180+S(u*TAU*1.25)*90],
+arc:u=>[-30+u*700,310-S(u*Math.PI)*230],
+eight:u=>[320+S(u*TAU)*240,180+S(u*TAU*2)*100],
+wave:u=>[-40+u*720,250-u*140+S(u*TAU*3)*40],
+spiral:u=>[320+C(u*TAU*3)*u*260,180+S(u*TAU*3)*u*165],
+helix:(u,i)=>[320+S(u*TAU*2.5+(i%2)*Math.PI)*130,390-u*420],
+ring:u=>[320+C(u*TAU)*230,180+S(u*TAU)*115],
+fountain:(u,i)=>{const v=rnd(i+3)-.5;return[320+v*u*620,370-u*(1.7-u)*(330+rnd(i+4)*120)]},
+heart:u=>{const a=u*TAU;return[320+16*S(a)**3*10,165-(13*C(a)-5*C(2*a)-2*C(3*a)-C(4*a))*10]}};
+const poly=(pts,u)=>{const n=pts.length,a=u*n,j=Math.floor(a)%n,f=a%1,p=pts[j],q=pts[(j+1)%n];return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]};
+Object.assign(P,{
+diagonal:u=>[-40+u*720+S(u*14)*30,-30+u*420],
+zigzag:u=>[-40+u*720,180+(Math.abs((u*5)%2-1)-.5)*190],
+smile:u=>[40+u*560,90+S(u*Math.PI)*200],
+scurve:u=>[-40+u*720,290-220/(1+Math.exp((.5-u)*11))],
+tornado:u=>[320+S(u*TAU*7)*(20+u*230),350-u*330+C(u*TAU*7)*u*22],
+orbit:(u,i)=>{const a=u*TAU,r=(i%3)*TAU/6,x=C(a)*230,y=S(a)*70;return[320+x*C(r*2)-y*S(r*2),180+(x*S(r*2)+y*C(r*2))*.65]},
+lissajous:u=>[320+S(u*TAU*3)*260,180+S(u*TAU*4)*140],
+burst:(u,i)=>{const a=rnd(i+31)*TAU,r=u*u*330;return[320+C(a)*r,180+S(a)*r+u*u*60]},
+drift:u=>[680-u*720,180+S(u*TAU*1.5)*80+u*60],
+rain:(u,i)=>[rnd(i+41)*720-u*70,-30+u*420],
+rise:(u,i)=>[rnd(i+51)*640+S(u*9+i)*25,400-u*440],
+mountain:u=>poly([[60,320],[200,110],[290,220],[400,70],[580,320]],u*.8),
+rose:u=>{const a=u*TAU,r=165*C(4*a);return[320+C(a)*r*1.35,180+S(a)*r]},
+pentagram:u=>poly([0,2,4,1,3].map(k=>[320+S(k*TAU/5)*165,190-C(k*TAU/5)*165]),u),
+twin:(u,i)=>[-40+u*720,180+S(u*TAU*1.5)*(i%2?100:-100)],
+fan:(u,i)=>{const a=-2.8+(i%7)*.41;return[320+C(a)*u*340,365+S(a)*u*340]},
+frame:u=>poly([[320,30],[560,180],[320,330],[80,180]],u),
+galaxy:(u,i)=>{const a=(i%4)*TAU/4+u*4.5,r=u*280;return[320+C(a)*r,180+S(a)*r*.6]}});
+function shape(g,k,s,t,i){g.beginPath();
+if(k==="heart"){g.moveTo(0,s*.9);g.bezierCurveTo(-s*1.6,-s*.2,-s*.7,-s*1.3,0,-s*.4);g.bezierCurveTo(s*.7,-s*1.3,s*1.6,-s*.2,0,s*.9);g.fill()}
+else if(k==="star"){for(let j=0;j<10;j++){const r=j%2?s*.45:s*1.2,a=j*TAU/10+t+i;g.lineTo(C(a)*r,S(a)*r)}g.fill()}
+else if(k==="snow"){g.rotate(t*.6+i);for(let j=0;j<6;j++){g.rotate(TAU/6);g.moveTo(0,0);g.lineTo(0,s*1.3);g.moveTo(-s*.4,s);g.lineTo(0,s*.6);g.lineTo(s*.4,s)}g.stroke()}
+else if(k==="butterfly"){g.rotate(S(i)*.6);const f=.3+Math.abs(S(t*TAU*2+i))*.9;for(const d of [-1,1]){g.ellipse(d*s*.8*f,-s*.4,s*.8*f,s*.65,d*.5,0,TAU);g.ellipse(d*s*.6*f,s*.45,s*.55*f,s*.45,-d*.5,0,TAU)}g.fill()}
+else if(k==="note"){g.ellipse(-s*.3,s*.7,s*.55,s*.4,-.4,0,TAU);g.rect(s*.1,-s*1.2,s*.18,s*1.9);g.moveTo(s*.2,-s*1.2);g.quadraticCurveTo(s*1.1,-s*.7,s*.7,0);g.lineTo(s*.2,-s*.8);g.fill()}
+else if(k==="petal"){g.rotate(t*1.5+i);g.ellipse(0,0,s*1.2,s*.55,0,0,TAU);g.fill()}
+else if(k==="bubble"){g.arc(0,0,s,0,TAU);g.stroke();g.beginPath();g.arc(-s*.35,-s*.35,s*.2,0,TAU);g.fill()}
+else if(k==="confetti"){g.rotate(t*3+i);g.rect(-s*.8,-s*.4*C(t*5+i),s*1.6,s*.8*C(t*5+i));g.fill()}
+else if(k==="leaf"){g.rotate(i+S(t+i));g.moveTo(0,-s*1.4);g.quadraticCurveTo(s,0,0,s*1.4);g.quadraticCurveTo(-s,0,0,-s*1.4);g.fill()}
+else if(k==="diamond"){g.moveTo(0,-s*1.3);g.lineTo(s*.8,0);g.lineTo(0,s*1.3);g.lineTo(-s*.8,0);g.fill()}
+else if(k==="moon"){g.arc(0,0,s,.5,TAU-.5,false);g.quadraticCurveTo(-s*.4,0,C(.5)*s,S(.5)*s);g.fill()}
+else if(k==="paw"){g.ellipse(0,s*.4,s*.75,s*.6,0,0,TAU);for(const [x,y] of [[-.9,-.3],[-.33,-.85],[.33,-.85],[.9,-.3]]){g.moveTo(x*s+s*.28,y*s);g.arc(x*s,y*s,s*.28,0,TAU)}g.fill()}
+else if(k==="clover"){g.rotate(i);for(let j=0;j<4;j++){const x=C(j*TAU/4)*s*.6,y=S(j*TAU/4)*s*.6;g.moveTo(x+s*.55,y);g.arc(x,y,s*.55,0,TAU)}g.fill()}
+else if(k==="ring"){g.arc(0,0,s,0,TAU);g.stroke()}
+else if(k==="triangle"){g.rotate(t+i);for(let j=0;j<3;j++)g.lineTo(C(j*TAU/3)*s*1.2,S(j*TAU/3)*s*1.2);g.closePath();g.stroke()}
+else if(k==="spark"){for(let j=0;j<8;j++){const r=j%2?s*.22:s*1.6;g.lineTo(C(j*TAU/8)*r,S(j*TAU/8)*r)}g.fill()}
+else if(k==="feather"){g.rotate(i+S(t+i)*.5);g.ellipse(0,0,s*.45,s*1.5,0,0,TAU);g.fill();g.beginPath();g.moveTo(0,-s);g.lineTo(0,s*2.2);g.stroke()}
+else if(k==="drop"){g.moveTo(0,-s*1.8);g.quadraticCurveTo(s*.8,0,0,s*.6);g.quadraticCurveTo(-s*.8,0,0,-s*1.8);g.fill()}
+else if(k==="balloon"){g.ellipse(0,0,s*.85,s*1.15,0,0,TAU);g.fill();g.beginPath();g.moveTo(0,s*1.15);g.quadraticCurveTo(s*.6,s*2,0,s*2.8);g.stroke()}
+else if(k==="crown"){for(const [x,y] of [[-1.2,.7],[-1.2,-.7],[-.5,0],[0,-1],[.5,0],[1.2,-.7],[1.2,.7]])g.lineTo(x*s,y*s);g.fill()}
+else{g.arc(0,0,s*.55,0,TAU);g.fill()}}
+function draw(g,n,time){
+const [,kind,path,cols,band]=V[n],t=time%10,q=t/10,f=P[path];
+g.setTransform(g.canvas.width/W,0,0,g.canvas.height/H,0,0);g.globalCompositeOperation="source-over";g.fillStyle="#000";g.fillRect(0,0,W,H);g.globalCompositeOperation="lighter";
+const open=!["eight","ring","heart","orbit","lissajous","rose","pentagram","frame"].includes(path),beat=n===9?1+.06*Math.pow(Math.max(0,S(t*TAU*1.2)),6):1;
+for(let i=0;i<900;i++){
+const dust=i>=240,u=(rnd(i)+q*(dust?1:2))%1,[x,y]=f(u,i),off=(rnd(i+11)+rnd(i+23)-1)*band*(open&&path!=="fountain"?1.15-u*u:1);
+const px=320+(x-320)*beat+off*.45+S(t*TAU/5+i)*4,py=180+(y-180)*beat+off+C(t*TAU/5+i*2)*4;
+const tw=.6+.4*S(t*TAU*(1+i%3)/2.5+i),fade=open?Math.min(1,u*8,(1-u)*8):1;
+g.globalAlpha=tw*fade;g.fillStyle=g.strokeStyle=cols[i%cols.length];
+if(dust){const s=.6+rnd(i+5)*1.6;g.fillRect(px,py,s,s);continue}
+const s=2.5+Math.pow(rnd(i+7),3)*9;g.lineWidth=1.3;
+g.save();g.translate(px,py);if(i%6===0){g.shadowColor=cols[0];g.shadowBlur=16}shape(g,kind,s,t*TAU/5,i);g.restore()}
+g.globalAlpha=1;g.globalCompositeOperation="source-over"}
+const $=id=>document.getElementById(id),views=[];let T=2,last=0,busy=false,dl=null,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const label=()=>$("pause").textContent=paused?"Play":"Pause";label();$("pause").onclick=()=>{paused=!paused;label()};
+V.forEach(([name],i)=>{const f=document.createElement("figure");f.innerHTML=`<canvas width="640" height="360" role="img" aria-label="${name}"></canvas><figcaption>${name}<button hidden>Save video</button></figcaption>`;$("grid").append(f);const b=f.querySelector("button");b.onclick=()=>record(i);views.push({g:f.querySelector("canvas").getContext("2d"),b})});
+async function record(i){
+if(busy)return;busy=true;views.forEach(v=>v.b.disabled=true);$("msg").textContent=`Recording ${V[i][0]}, about 10 seconds. Keep this tab open.`;
+try{const c=document.createElement("canvas");c.width=1280;c.height=720;const g=c.getContext("2d");draw(g,i,0);
+const type=["video/mp4","video/webm"].find(x=>MediaRecorder.isTypeSupported(x)),r=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:6e6}),parts=[];
+r.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>r.onstop=ok);r.start();const t0=performance.now();
+await new Promise(ok=>{const tick=()=>{const t=(performance.now()-t0)/1000;draw(g,i,Math.min(t,9.999));t<10?requestAnimationFrame(tick):ok()};tick()});
+r.stop();await done;await dl.save({filename:`trail-${i+1}.${type.split("/")[1]}`,data:new Blob(parts,{type})});$("msg").textContent="Video saved."}
+catch(e){$("msg").textContent="The video was not saved. Try again, or screen-record it."}
+busy=false;views.forEach(v=>v.b.disabled=false)}
+(async()=>{try{dl=await window.claude?.use("downloads")}catch(e){}if(dl)views.forEach(v=>v.b.hidden=false)})();
+function loop(now){if(!paused&&last)T+=Math.min(.1,(now-last)/1000);last=now;views.forEach((v,i)=>{const r=v.g.canvas.getBoundingClientRect();if(!busy&&r.bottom>0&&r.top<innerHeight)draw(v.g,i,T)});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=views[j].g.canvas;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*10;draw(views[j].g,j,z);};};
+</script></body></html>

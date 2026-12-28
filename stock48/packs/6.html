@@ -1,0 +1,110 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Glass ribbon loops</title>
+<meta name="claude:search" content="Ten looping 3D glass ribbon animations on black, in the style of abstract stock motion backgrounds. Pick a loop, watch it, and record it as a 20 second 1080p video.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+body{margin:0;background:#000;color:#e8e6e3;font:15px/1.4 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#000}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:16px 0}
+button{font:inherit;color:inherit;background:none;border:1px solid #333;border-radius:4px;padding:10px;cursor:pointer;text-align:left}
+button[aria-pressed=true]{border-color:currentColor}
+button i{display:block;height:3px;margin-bottom:8px}
+button:disabled{opacity:.4}
+</style>
+<main>
+<canvas width="1920" height="1080" aria-label="Animated glass ribbon"></canvas>
+<nav></nav>
+<button id="rec">Record this loop (20 s)</button> <button id="save" hidden>Save video</button>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const L=[['Ember silk','#ff2a12'],['Cobalt helix','#1466ff'],['Möbius halo','#ff9a1f'],['Emerald falls','#10e88a'],['Gold knot','#ffc43d'],['Violet infinity','#9b3dff'],['Aurora strands','#22e6d8'],['Rose vortex','#ff3d8b'],['Ice sheet','#8fd4ff'],['Crimson orbits','#e8103a']];
+const N=[1,2,1,3,1,1,7,3,1,3];
+const cv=document.querySelector('canvas'),gl=cv.getContext('webgl'),msg=document.getElementById('msg');
+const vs=`
+attribute vec2 a;uniform float T,S,K,N;varying vec3 n,p;varying vec2 q;
+mat2 R(float x){return mat2(cos(x),sin(x),-sin(x),cos(x));}
+vec3 C(float u){
+ float x=u*4.6-2.3,t=u*6.28318,k=K/max(N-1.,1.),h=K*6.28318/N;vec3 c;
+ if(S<.5)c=vec3(x,.3*sin(x*1.7-T)+.16*sin(x*3.9-2.*T)+x*.18,.35*sin(x*2.+T));
+ else if(S<1.5)c=vec3(x,.48*sin(x*2.6-2.*T+h),.48*cos(x*2.6-2.*T+h));
+ else if(S<2.5){c=vec3(.75*cos(t),.75*sin(t),.08*sin(3.*t+T));c.yz*=R(.9+.25*sin(T));c.xy*=R(T);}
+ else if(S<3.5){c=vec3((K-1.)*.75+.22*sin(u*7.+2.*T+h),1.5-u*3.,.3*cos(u*5.+T+h));}
+ else if(S<4.5){c=.3*vec3(sin(t)+2.*sin(2.*t),cos(t)-2.*cos(2.*t),-sin(3.*t)*1.3);c.xz*=R(T);}
+ else if(S<5.5){c=vec3(1.35*sin(t),.65*sin(2.*t),.45*cos(t+T));c.xy*=R(.15*sin(T));}
+ else if(S<6.5)c=vec3(x,(k-.5)*.9*sin(x*1.3+T)+.3*sin(x*2.-T+k*2.),(k-.5)*cos(x+T));
+ else if(S<7.5){float r=.08+u*1.25,g=u*8.+h-T;c=vec3(r*cos(g),r*sin(g)*.7,u-.5+.15*sin(u*9.-2.*T));}
+ else if(S<8.5)c=vec3(x,.28*sin(x*1.4-T)-.1*sin(x*3.+T),.3*cos(x*2.-T));
+ else{c=vec3((.65+K*.22)*cos(t),(.65+K*.22)*sin(t),.05*sin(4.*t-2.*T));c.yz*=R(T+h*.5);c.xz*=R(h*.5+.5*sin(T));}
+ return c;}
+vec3 P(float u,float v){
+ vec3 c=C(u),d=normalize(C(u+.004)-C(u-.004)),s=normalize(cross(d,vec3(.1,.2,1.))),b=cross(d,s);
+ float t=u*6.28318,w=.17+.07*sin(u*11.-2.*T),tw=1.3*sin(u*6.-T)+.6*sin(u*13.+T);
+ if(S>.5&&S<1.5){w=.13;tw=u*7.-T;}
+ if(S>1.5&&S<2.5){w=.24;tw=t*.5+T;}
+ if(S>3.5&&S<5.5){w=.14+.05*sin(3.*t+T);tw=2.*t+T;}
+ if(S>5.5&&S<6.5)w=.035+.02*sin(u*9.-T+K);
+ if(S>7.5&&S<8.5){w=.55+.12*sin(u*7.+T);tw=1.2+sin(u*4.-T);}
+ if(S>8.5){w=.07;tw=t+T;}
+ if(S<.5||S>2.5&&S<3.5||S>6.5&&S<7.5)w*=smoothstep(0.,.12,u)*.85+.15;
+ return c+(s*cos(tw)+b*sin(tw))*v*w+(b*cos(tw)-s*sin(tw))*.035*(1.-v*v);}
+void main(){
+ p=P(a.x,a.y);q=a;
+ n=normalize(cross(P(a.x+.003,a.y)-p,P(a.x,a.y+.03)-p));
+ float w=1.-p.z*.2;gl_Position=vec4(p.x/1.778,p.y,-p.z*.2,w);}`;
+const fs=`
+precision highp float;uniform vec3 col;uniform float T;varying vec3 n,p;varying vec2 q;
+float box(vec3 r,vec3 d,float s){return pow(max(dot(r,normalize(d)),0.),s);}
+void main(){
+ vec3 m=normalize(n),V=vec3(0,0,1);if(m.z<0.)m=-m;
+ vec3 r=reflect(-V,m);
+ float f=pow(1.-abs(m.z),2.),e=smoothstep(.82,.99,abs(q.y));
+ float w=box(r,vec3(-.5,.7,.5),30.)+.7*box(r,vec3(.6,.3,.7),90.)+.5*smoothstep(.12,0.,abs(r.y-.45-.1*sin(q.x*8.+T)));
+ float g=box(r,vec3(.3,-.7,.6),5.);
+ vec3 c=col*(.05+.9*f+.7*g+e*1.1)+vec3(.8,.88,1.)*w+vec3(e*f*.6);
+ float al=clamp(.22+f*.5+w*.6+e*.6,0.,.95);
+ gl_FragColor=vec4(c*(.45+.55*al),al);}`;
+if(!gl){msg.textContent='This browser can’t run WebGL, so the loops can’t play here.';}else{
+const pr=gl.createProgram();
+for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))msg.textContent=gl.getShaderInfoLog(h);gl.attachShader(pr,h);}
+gl.linkProgram(pr);gl.useProgram(pr);
+const U=500,W=20,d=[];
+const pt=(i,j)=>d.push(i/U,j/W*2-1);
+for(let i=0;i<U;i++)for(let j=0;j<W;j++){pt(i,j);pt(i+1,j);pt(i,j+1);pt(i,j+1);pt(i+1,j);pt(i+1,j+1);}
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,1);
+const u=x=>gl.getUniformLocation(pr,x),uT=u('T'),uS=u('S'),uK=u('K'),uN=u('N'),uC=u('col');
+let cur=0,t0=performance.now(),mr=null,file=null,dl=null;
+const nav=document.querySelector('nav'),rec=document.getElementById('rec'),save=document.getElementById('save');
+L.forEach(([name,c],i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${c}"></i>${name}`;b.onclick=()=>pick(i);nav.append(b);});
+
+;window.prepare=async(j,ww,hh)=>{let cc=document.querySelector('canvas');pick(j);cc.width=ww;cc.height=hh;gl.viewport(0,0,ww,hh);
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*20;draw(t0+z*1000);};};
+function pick(i){cur=i;t0=performance.now();[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));}
+function draw(now){
+ gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform1f(uT,((now-t0)/20000%1)*2*Math.PI);gl.uniform1f(uS,cur);gl.uniform1f(uN,N[cur]);
+ const c=parseInt(L[cur][1].slice(1),16);gl.uniform3f(uC,(c>>16)/255,(c>>8&255)/255,(c&255)/255);
+ for(let k=0;k<N[cur];k++){gl.uniform1f(uK,k);gl.drawArrays(gl.TRIANGLES,0,d.length/2);}
+ requestAnimationFrame(draw);}
+pick(0);requestAnimationFrame(draw);
+window.claude?.use?.('downloads').then(x=>dl=x);
+rec.onclick=()=>{
+ if(!window.MediaRecorder||!cv.captureStream){msg.textContent='Recording isn’t supported in this browser. Try desktop Chrome.';return;}
+ const type=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),parts=[],name=L[cur][0];
+ mr=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:16e6});
+ mr.ondataavailable=e=>parts.push(e.data);
+ mr.onstop=()=>{file={data:new Blob(parts,{type}),filename:name.toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm')};
+  [...nav.children,rec].forEach(b=>b.disabled=false);save.hidden=false;msg.textContent=name+' is recorded. Press “Save video”.';};
+ [...nav.children,rec].forEach(b=>b.disabled=true);save.hidden=true;msg.textContent='Recording. Keep this tab open and visible.';
+ t0=performance.now();mr.start();setTimeout(()=>mr.stop(),20000);};
+save.onclick=async()=>{
+ try{if(dl)await dl.save(file);else{const a=document.createElement('a');a.href=URL.createObjectURL(file.data);a.download=file.filename;a.click();}}
+ catch(e){msg.textContent='The video wasn’t saved. Press “Save video” to try again.';}};
+}
+</script>
+
+</body></html>

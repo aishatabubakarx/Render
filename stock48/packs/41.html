@@ -1,0 +1,89 @@
+<script>window.requestAnimationFrame=()=>0;let _seed48=54321;Math.random=()=>((_seed48=(Math.imul(_seed48,1664525)+1013904223)>>>0)/4294967296);</script><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Time Loops</title>
+<meta name="claude:search" content="Ten minimal clock and loading animations on black, including a sweeping tick dial, countdown, radar, hourglass, stopwatch and digital time-lapse. Pick a loop, choose colour and length, and save it as a video.">
+
+<style>
+:root{--bg:#f2f3f4;--ink:#15181c;--soft:#5a616b;--line:#ccd1d7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121315;--ink:#eef0f2;--soft:#959ca6;--line:#34373d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121315;--ink:#eef0f2;--soft:#959ca6;--line:#34373d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}
+h1{font-weight:300;font-size:2.4rem;margin:0 0 14px}
+#stage{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 14px;cursor:pointer}
+:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#msg{color:var(--soft);min-height:1.5em;margin:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+#list button{padding:0;border:0;text-align:left}
+#list canvas{width:100%;display:block;background:#000;border-bottom:3px solid transparent}
+#list [aria-pressed=true] canvas{border-color:var(--ink)}
+</style></head><body><main>
+<h1>Time Loops</h1>
+<canvas id="stage" width="1920" height="1080" aria-label="Loop preview"></canvas>
+<div class="bar"><button id="play">Pause</button>
+<select id="tint" aria-label="Colour"><option value="#ffffff">White</option><option value="#ffc247">Gold</option><option value="#4fd8ff">Ice blue</option><option value="#ff4d5e">Red</option></select>
+<select id="len" aria-label="Video length"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option></select>
+<button id="save" hidden>Save video</button></div>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+</main>
+<script>
+const TAU=Math.PI*2,{sin,cos,pow,min,sqrt,floor,max}=Math,fr=v=>((v%1)+1)%1;
+const P=(a,r)=>[r*sin(a*TAU),-r*cos(a*TAU)];
+let c;
+const al=a=>c.globalAlpha=max(0,min(1,a));
+function seg(p,q,w,a=1){al(a);c.lineWidth=w;c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()}
+const ray=(a,r1,r2,w,o)=>seg(P(a,r1),P(a,r2),w,o);
+function arc(r,a,b,w,o=1){al(o);c.lineWidth=w;c.beginPath();c.arc(0,0,r,(a-.25)*TAU,(b-.25)*TAU);c.stroke()}
+function dot(x,y,r,o=1){al(o);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+const hub=()=>{al(1);c.fillStyle='#000';c.beginPath();c.arc(0,0,24,0,TAU);c.fill();arc(24,0,1,10);c.fillStyle=c.strokeStyle};
+function text(s,x,y,size,o=1){al(o);c.font=`300 ${size}px Barlow,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
+const S=[
+['Sweep dial',t=>{const h=t*3;for(let i=0;i<24;i++)ray(i/24,340,395,15,.08+.92*pow(1-fr(h-i/24),2));for(let k=12;k>=0;k--)ray(h-k*.006,0,325,13,k?.05:1);hub()}],
+['Time-lapse clock',t=>{arc(430,0,1,6,.35);for(let i=0;i<60;i++)ray(i/60,i%5?385:355,405,i%5?4:12,i%5?.4:1);ray(t,0,230,26);ray(t*12,0,345,12);for(let k=1;k<18;k++)ray(t*12-k*.008,150,345,12,.14*(1-k/18));hub()}],
+['Five second countdown',t=>{const s=t*5,f=fr(s);for(let i=0;i<60;i++)ray(i/60,370,420,9,i/60>=f?1:.12);arc(320,f,1,20);const k=1+.18*pow(1-f,4);text(5-floor(s),0,15,330*k,min(1,f*8))}],
+['Radar hour',t=>{const h=t*2;for(const r of[140,280,420])arc(r,0,1,4,.3);for(let i=0;i<12;i++)ray(i/12,420,455,8,.6);for(let k=0;k<60;k++){al(.3*pow(1-k/60,2));c.beginPath();c.moveTo(0,0);c.arc(0,0,420,(h-(k+1)*.004-.25)*TAU,(h-k*.004-.25)*TAU);c.fill()}ray(h,0,420,8);for(const[a,r]of[[.12,300],[.37,180],[.61,350],[.83,240]]){const o=pow(1-fr(h-a),3);dot(...P(a,r),14,o);const[x,y]=P(a,r);al(o*.6);c.lineWidth=4;c.beginPath();c.arc(x,y,14+50*fr(h-a),0,TAU);c.stroke()}hub()}],
+['Hourglass turn',t=>{const p=min(1,t/.82),H=340,w=220,h=H*sqrt(1-p),turn=max(0,(t-.82)/.18);c.save();c.rotate(turn*turn*(3-2*turn)*Math.PI);
+const tri=(y0,y1,a,b)=>{al(.9);c.beginPath();c.moveTo(-a,y0);c.lineTo(a,y0);c.lineTo(b,y1);c.lineTo(-b,y1);c.fill()};
+tri(-h,0,w*h/H,0);tri(h,H,w*h/H,w);if(p<1){c.setLineDash([24,14]);c.lineDashOffset=-t*38*30;seg([0,0],[0,h],9);c.setLineDash([])}
+al(1);c.lineWidth=12;c.beginPath();c.moveTo(-w,-H);c.lineTo(w,H);c.lineTo(-w,H);c.lineTo(w,-H);c.closePath();c.stroke();for(const y of[-H-22,H+22])seg([-w-50,y],[w+50,y],22);c.restore()}],
+['Orbit loader',t=>{for(let i=0;i<16;i++){const f=fr(t*5-i/16),[x,y]=P(i/16,300+55*pow(1-f,3));dot(x,y,9+30*pow(1-f,2),.12+.88*pow(1-f,2))}}],
+['Triple orbit',t=>{[[400,2,12],[310,-3,22],[220,5,34]].forEach(([r,n,w],i)=>{arc(r,0,1,w,.12);const a=t*n,l=.28+.2*sin(TAU*(t*2+i/3));arc(r,a,a+l,w);dot(...P(a+l,r),w*.9)});dot(0,0,26+14*sin(t*TAU*5))}],
+['Day time-lapse',t=>{const m=floor(t*1440),d=n=>String(n).padStart(2,'0');[d(floor(m/60))[0],d(floor(m/60))[1],floor(t*10)%2?'':':',d(m%60)[0],d(m%60)[1]].forEach((s,i)=>text(s,[-430,-230,0,230,430][i],-20,340));seg([-520,230],[520,230],6,.25);seg([-520,230],[-520+1040*t,230],10);for(let i=0;i<=24;i++)seg([-520+i*1040/24,250],[-520+i*1040/24,i%6?270:295],5,i/24<=t?1:.3);dot(-520+1040*t,230,20)}],
+['Stopwatch',t=>{arc(400,0,1,18);seg([0,-405],[0,-470],40);seg([-55,-485],[55,-485],34);ray(.125,405,465,30);for(let i=0;i<50;i++)ray(i/50,i%5?345:320,368,i%5?4:10,i/50<=t?1:.25);arc(285,0,t,12);ray(t,45,300,10);hub();text((t*5).toFixed(1),0,140,100)}],
+['Time wave',t=>{for(let i=0;i<72;i++){const v=pow(.5+.5*sin(TAU*(i/72*3-t*4)),3);ray(i/72,300-25*v,335+120*v,10,.2+.8*v)}ray(t*2,0,230,14);ray(t/1,0,150,22);hub()}]];
+const $=id=>document.getElementById(id),stage=$('stage');
+function draw(cv,k,t){c=cv.getContext('2d');const z=cv.width/1920;c.setTransform(1,0,0,1,0,0);al(1);c.fillStyle='#000';c.fillRect(0,0,cv.width,cv.height);c.setTransform(z,0,0,z,960*z,540*z);c.fillStyle=c.strokeStyle=$('tint').value;c.lineCap='butt';S[k][1](t);al(1)}
+let cur=0,t=0,last=0,rec=null,dl=null,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!playing){t=.3;$('play').textContent='Play'}
+const btns=S.map(([name],k)=>{const b=document.createElement('button'),v=document.createElement('canvas');v.width=320;v.height=180;b.append(v,name);b.onclick=()=>{cur=k;if(playing)t=0;$('msg').textContent='';mark()};$('list').append(b);return b});
+function mark(){btns.forEach((b,i)=>b.setAttribute('aria-pressed',i==cur))}
+function thumbs(){btns.forEach((b,i)=>draw(b.firstChild,i,.3))}
+$('tint').onchange=thumbs;document.fonts.ready.then(thumbs);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+function loop(now){const dt=last?(now-last)/1000:0;last=now;
+if(rec){const e=(now-rec.start)/1000;t=fr(e/5);if(e>=rec.len&&rec.m.state=='recording')rec.m.stop()}else if(playing)t=(t+min(dt,.1)/5)%1;
+draw(stage,cur,t);requestAnimationFrame(loop)}
+function busy(v){for(const el of[$('play'),$('tint'),$('len'),$('save'),...btns])el.disabled=v}
+$('save').onclick=()=>{
+const type=['video/mp4;codecs=avc1.640028','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+if(!type){$('msg').textContent='This browser can’t record video. Try Chrome, Edge or Safari on a computer.';return}
+const m=new MediaRecorder(stage.captureStream(60),{mimeType:type,videoBitsPerSecond:12e6}),parts=[],name=S[cur][0],len=+$('len').value;
+m.ondataavailable=e=>parts.push(e.data);
+m.onstop=async()=>{rec=null;busy(false);const file=name.toLowerCase().replace(/ /g,'-')+(type.includes('mp4')?'.mp4':'.webm');
+try{await dl.save({filename:file,data:new Blob(parts,{type})});$('msg').textContent='Saved '+file}
+catch(e){$('msg').textContent=e.code=='declined'?'Save cancelled.':'Couldn’t save the video here. Open the page in a desktop browser and try again.'}};
+busy(true);$('msg').textContent=`Recording ${len} seconds. Keep this tab open.`;
+draw(stage,cur,0);m.start();rec={m,len,start:performance.now()}};
+window.claude&&claude.use('downloads').then(d=>{if(d){dl=d;$('save').hidden=false}});
+mark();requestAnimationFrame(loop);
+
+;window.prepare=async(j,ww,hh)=>{let cc=stage;;cc.width=ww;cc.height=hh;
+ window.outputCanvas=cc;window.nxPaint=(u)=>{const z=u*5;draw(stage,j,u);};};
+</script></body></html>
