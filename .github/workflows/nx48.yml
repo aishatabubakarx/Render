@@ -1,4 +1,4 @@
-name: NX48 | 430 new, 54 Adobe retries | UHD ProRes HQ
+name: NX48 | 430 new, 54 Adobe retries | UHD ProRes 4444 alpha and 422 HQ
 on:
   push:
     branches: [main]
@@ -47,7 +47,7 @@ jobs:
           curl -fsSL --retry 2 https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf -o ~/.local/share/fonts/nx48/Cinzel.ttf || echo "Using installed serif font"
           fc-cache -f ~/.local/share/fonts/nx48
           cd stock48
-          unzip -q packs.zip -d src
+          unzip -q sources.bundle -d src
           python -c "import worker; worker.plan()"
       - name: Render and verify UHD MOV, then deliver by batch
         working-directory: stock48

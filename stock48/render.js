@@ -10,18 +10,17 @@ async ({item,w,h})=>{
   cv=window.outputCanvas;
   render=window.nxPaint;
  }
- const gl=cv.getContext('webgl2')||cv.getContext('webgl');
- const tmp=gl?document.createElement('canvas'):cv;
- if(gl){tmp.width=w;tmp.height=h}
- const ctx=tmp.getContext('2d',{willReadFrequently:true});
- if(gl)ctx.globalCompositeOperation='copy';
  window.nxStream=async ([from,to,total,test])=>{
   for(let n=from;n<to;n++){
-   render(test?(n+.25)/total:n/total);
-   if(cv.width!==w||cv.height!==h||gl&&(gl.isContextLost()||gl.getError()))throw Error('Frame error '+n);
-   if(gl)ctx.drawImage(cv,0,0);
-   const data=ctx.getImageData(0,0,w,h).data;
-   const res=await fetch('/frame/'+n,{method:'POST',body:data});
+   render(test?(n+.4)/total:n/total);
+   if(cv.width!==w||cv.height!==h)throw Error('Frame dimensions changed at '+n);
+   if(n===0){
+    const gl=cv.getContext('2d')?null:cv.getContext('webgl2')||cv.getContext('webgl');
+    if(gl&&(gl.isContextLost()||gl.getError()))throw Error('WebGL frame error');
+   }
+   const png=cv.toDataURL('image/png');
+   if(!png.startsWith('data:image/png;base64,'))throw Error('Frame unavailable '+n);
+   const res=await fetch('/frame/'+n,{method:'POST',body:png.slice(22)});
    if(!res.ok)throw Error('Frame write failed '+n);
   }
   if(window.gc)window.gc();
