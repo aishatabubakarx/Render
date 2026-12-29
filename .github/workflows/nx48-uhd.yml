@@ -16,7 +16,27 @@ permissions:
   contents: write
   actions: write
 jobs:
+  markers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nx48-uhd
+      - name: Confirm the Shutterstock and Pond5 markers first
+        working-directory: nx48-uhd
+        env:
+          SHUTTERSTOCK_USER: ${{ secrets.SHUTTERSTOCK_USER }}
+          SHUTTERSTOCK_PASS: ${{ secrets.SHUTTERSTOCK_PASS }}
+          SHUTTERSTOCK_HOST: ${{ secrets.SHUTTERSTOCK_HOST }}
+          POND5_USER: ${{ secrets.POND5_USER }}
+          POND5_PASS: ${{ secrets.POND5_PASS }}
+          POND5_HOST: ${{ secrets.POND5_HOST }}
+        run: |
+          sha256sum -c checksums.txt
+          python3 -u marker.py
   stock:
+    needs: markers
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     strategy:
@@ -78,7 +98,7 @@ jobs:
           if-no-files-found: ignore
   resume:
     needs: stock
-    if: always() && !cancelled() && needs.stock.result != 'success'
+    if: always() && !cancelled() && needs.stock.result == 'failure'
     runs-on: ubuntu-24.04
     steps:
       - name: Resume from receipts after timeout or transfer error

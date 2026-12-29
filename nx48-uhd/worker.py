@@ -129,6 +129,28 @@ def main():
     assert 0<=lane<20
     book=Book()
     items=[entries[i-1] for i in lanes[lane]]
+    # Check only interrupted transfers from this revision. A missing file
+    # might already be processing on the portal, so never resend it blindly.
+    for c in items:
+        for site in targets(c):
+            name=c['file']
+            key=site+'/'+name
+            if book.data.get(key)!='sending':continue
+            expected=book.data.get('bytes/'+name)
+            if not expected:continue
+            try:
+                with session(site,credentials(site),book) as (_,stat):
+                    seen=stat(name)
+            except Exception as e:
+                print('Awaiting portal confirmation',key,type(e).__name__,flush=True)
+                continue
+            if seen==expected:
+                book.data[key]='done'
+            elif seen is not None and 0<=seen<expected and name.startswith('NX48R_'):
+                book.data[key]='partial'
+            else:continue
+            print('Recovered transfer state',key,book.data[key],flush=True)
+            book.save()
     def pending(c):
         return [s for s in targets(c) if book.data.get(s+'/'+c['file']) not in ('done','sending')]
     def todo(c):
