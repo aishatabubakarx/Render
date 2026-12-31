@@ -71,6 +71,7 @@ jobs:
           unzip -q scenes.bundle
           cp ../scene36/scenes/src/35.js src/original35.js
           echo "a769c46b81c674bcd6ac787c5927b93dbf6c9f1b7d9eb2cdeee6e70c442ad40f  src/original35.js" | sha256sum -c -
+          python -m unittest -v test_delivery
           python -c "import worker; worker.plan()"
       - name: Render and verify UHD MOV, then deliver by batch
         working-directory: nx48-uhd
