@@ -1,0 +1,88 @@
+name: Adobe only | AD3 | 484 checked 4K MOVs
+on:
+  push:
+    branches: [main]
+    paths: [nx48-uhd/adobe-v3.start]
+  workflow_dispatch:
+    inputs:
+      pass:
+        type: string
+        default: '1'
+        description: Resume pass
+concurrency:
+  group: nx48-adobe-v3
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  stock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        lane: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            nx48-uhd
+            scene36/scenes/src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install render tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-cjk fonts-urw-base35
+          python -m pip install 'numpy>=1.26,<3' playwright==1.56.0 'pillow>=11,<13' 'paramiko>=3.5,<5'
+          python -m playwright install --with-deps --only-shell chromium
+          mkdir -p ~/.local/share/fonts/nx48
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf -o ~/.local/share/fonts/nx48/GreatVibes-Regular.ttf
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf -o ~/.local/share/fonts/nx48/Cinzel.ttf
+          fc-cache -f ~/.local/share/fonts/nx48
+          cd nx48-uhd
+          sha256sum --check checksums.txt
+          sha256sum --check adobe-v3.sha256
+          unzip -q scenes.bundle
+          cp ../scene36/scenes/src/35.js src/original35.js
+          echo "a769c46b81c674bcd6ac787c5927b93dbf6c9f1b7d9eb2cdeee6e70c442ad40f  src/original35.js" | sha256sum -c -
+          python -c "import adobe_worker; adobe_worker.plan()"
+      - name: Render and verify UHD MOV, then transfer to Adobe only
+        working-directory: nx48-uhd
+        env:
+          LANE: ${{ matrix.lane }}
+          ADOBE_SFTP_USER: ${{ secrets.ADOBE_SFTP_USER }}
+          ADOBE_SFTP_PASS: ${{ secrets.ADOBE_SFTP_PASS }}
+          ADOBE_SFTP_HOST: ${{ secrets.ADOBE_SFTP_HOST }}
+          ADOBE_SFTP_FINGERPRINT: ${{ secrets.ADOBE_SFTP_FINGERPRINT }}
+        run: |
+          python -u adobe_worker.py
+      - name: Save matched frames for visual inspection
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparisons-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.lane }}
+          path: nx48-uhd/comparisons/*.jpg
+          retention-days: 5
+          if-no-files-found: ignore
+  resume:
+    needs: stock
+    if: always() && !cancelled() && needs.stock.result == 'failure'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resume from receipts after timeout or transfer error
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PASS: ${{ inputs.pass || '1' }}
+        run: |
+          [[ "$PASS" =~ ^[1-9][0-9]?$ ]] || exit 1
+          if (( PASS >= 9 )); then echo 'Check unresolved transfers before retrying'; exit 1; fi
+          sleep 60
+          gh workflow run adobe-v3.yml --repo "$GITHUB_REPOSITORY" --ref main -f pass=$((PASS+1))
+
